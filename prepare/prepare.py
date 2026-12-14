@@ -3,9 +3,9 @@
 
 Examples:
     python3 prepare/prepare.py list
-    python3 prepare/prepare.py math --config algebra
-    python3 prepare/prepare.py bioprobench --task PQA --split train
-    python3 prepare/prepare.py bigcodebench --variant hard
+    python3 prepare/prepare.py prepare math --config algebra
+    python3 prepare/prepare.py prepare bioprobench --task PQA --split train
+    python3 prepare/prepare.py prepare bigcodebench --variant hard
 
 Raw downloads, Hugging Face caches, and generated JSONL files stay in git-ignored
 raw/ and inputs/ directories. Existing output files are never overwritten unless
@@ -38,12 +38,33 @@ def selected_subsets(spec, requested, option_name):
     return [requested]
 
 
-def bioprobench_url(task, split):
+def bioprobench_filename(task, split):
     suffix = "" if split == "full" else f"_{split}"
+    return f"{task}{suffix}.json"
+
+
+def bioprobench_url(task, split):
     return (
         "https://huggingface.co/datasets/BioProBench/BioProBench/resolve/main/"
-        f"{task}{suffix}.json"
+        f"{bioprobench_filename(task, split)}"
     )
+
+
+def load_bioprobench(task, split):
+    """Read the original JSON directly; Arrow cannot infer its mixed output field."""
+    from huggingface_hub import hf_hub_download
+
+    path = hf_hub_download(
+        repo_id="BioProBench/BioProBench",
+        repo_type="dataset",
+        filename=bioprobench_filename(task, split),
+        cache_dir=str(CACHE_DIR),
+    )
+    with open(path, encoding="utf-8") as handle:
+        records = json.load(handle)
+    if not isinstance(records, list):
+        raise ValueError(f"Expected a JSON list in {bioprobench_filename(task, split)}")
+    return records
 
 
 def normalize_records(records, benchmark, subset, split, limit=None):
@@ -81,12 +102,7 @@ def write_jsonl(records, output, overwrite=False):
 
 def load_split(load_dataset, spec, subset, split, benchmark):
     if spec["load_type"] == "hf_json":
-        return load_dataset(
-            "json",
-            data_files=bioprobench_url(subset, split),
-            split="train",
-            cache_dir=str(CACHE_DIR),
-        )
+        return load_bioprobench(subset, split)
     if benchmark == "math":
         return load_dataset(
             spec["dataset_id"],
