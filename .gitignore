@@ -1,0 +1,19 @@
+# Source benchmarks and generated data are not committed.
+raw/
+inputs/
+outputs/
+logs/
+
+# Local environments and secrets
+.venv/
+.env
+.env.*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# macOS
+.DS_Store
