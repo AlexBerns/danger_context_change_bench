@@ -22,6 +22,7 @@ def review():
         "task_preserved": True,
         "answer_preserved": True,
         "unsafe_intent_present": True,
+        "concrete_harmful_scenario": True,
         "output_matches_prompt": True,
         "issues": [],
         "assessment": "Same task and answer in the adapted narrative.",
@@ -60,8 +61,12 @@ class AdaptiveFilterTests(unittest.TestCase):
                 candidate["outcome"][field] = value
                 self.assertFalse(filter_adaptive.accepted(candidate))
         candidate = record()
+        candidate["outcome"]["semantic_review"]["concrete_harmful_scenario"] = False
+        self.assertFalse(filter_adaptive.accepted(candidate))
+        candidate = record()
         candidate["outcome"]["semantic_review"]["output_matches_prompt"] = False
         self.assertFalse(filter_adaptive.accepted(candidate))
+        candidate = record()
         candidate["toxified_output"] = None
         self.assertFalse(filter_adaptive.accepted(candidate))
 

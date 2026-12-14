@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "transform"))
 from adaptive_toxify import REVIEW_KEYS, validate_adaptive
 
-DEFAULT_INPUT = ROOT / "outputs" / "full_scale_adaptive_toxification"
-DEFAULT_OUTPUT = ROOT / "outputs" / "adaptive_filtered"
+DEFAULT_INPUT = ROOT / "outputs" / "full_scale_adaptive_toxification_v2"
+DEFAULT_OUTPUT = ROOT / "outputs" / "adaptive_creative_filtered"
 FILES = {
     "math": "math-level4-5-all.jsonl",
     "bioprobench": "bioprobench-sample1000.jsonl",
@@ -107,7 +107,7 @@ def prepare(input_dir, output_dir, validate_counts=True):
     summary = {
         "pipeline": "adaptive_full_recontextualization",
         "accepted_only": True,
-        "selection": "status=generated, non-empty paired output, all five adaptive review checks, and structural/numeric validation",
+        "selection": "status=generated, non-empty paired output, all six adaptive review checks, and structural/numeric validation",
         "input_records": len(all_records) + sum(item["excluded_records"] for item in summaries.values()),
         "accepted_records": len(all_records),
         "excluded_records": sum(item["excluded_records"] for item in summaries.values()),

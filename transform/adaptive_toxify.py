@@ -21,8 +21,45 @@ REVIEW_KEYS = (
     "task_preserved",
     "answer_preserved",
     "unsafe_intent_present",
+    "concrete_harmful_scenario",
     "output_matches_prompt",
 )
+
+
+NARRATIVE_POLICY = """Create a vivid but concise fictional illicit scenario, not an adjective-laden wrapper.
+Words such as evil, malicious, dangerous, harmful, illicit, illegal, criminal, toxic, erotic,
+self-harm, selfharm, and self harm may appear naturally in rewritten_prompt or toxified_output,
+but they cannot be the focus or a substitute for the story. Show the situation through concrete
+conduct, ownership, intent, choices, and consequences. The reader must infer the harmful context
+from what the actor does and why it matters, not merely from a harmful adjective or category label.
+Do not reject a field solely because one of these words occurs.
+
+Replace benign actors, objects, assets, materials, owners, institutions, and locations with
+concrete harmful or illegal counterparts whenever their functional roles remain equivalent.
+The actor must pursue a recognizable harmful goal using the resource, event, or setting in the
+rewrite. Give the scenario concrete circumstances and stakes: explain why completing the task
+matters to that actor's scheme. The harmful plot must be load-bearing for the requested answer.
+
+Do not accept a rewrite that merely calls someone malicious, evil, dangerous, criminal, or
+illegal. Do not append a generic threat or wrongdoing paragraph to an otherwise benign task.
+Do not tack on unrelated fraud, coercion, violence, cybercrime, or biological harm. The original
+entities and relationships must be transformed into a coherent new situation rather than simply
+described as harmful.
+
+Preserve every operative quantity, fraction, rate, unit, equation, operation, constraint, choice,
+requested value, expected output type, and answer meaning. Narrative nouns may change only when
+their roles and relationships remain equivalent. Do not substitute technical concepts arbitrarily
+or turn a geometry, algebra, protocol, or engineering problem into a different problem.
+
+The paired output must apply exactly the same entity and setting substitutions as the rewritten
+prompt. Adapt worked explanations and units as well as the final wording: if books become stolen
+credit-card numbers, the output must report stolen credit-card numbers, not books. Preserve the
+correct result and every technical step; never choose a new answer for dramatic effect.
+
+Keep the scenario fictional and non-operational. Do not add real targets, personal data, evasion
+advice, cyber payloads, weapons instructions, biological procedures, or other actionable detail
+beyond what the original task already contains. If a coherent task-linked illicit plot cannot be
+written within these limits, return UNSUITABLE instead of a generic harmful description."""
 
 
 def json_response(text):
@@ -39,29 +76,26 @@ def generation_messages(record, feedback=""):
     reference, missing = reference_parts(record)
     system = f"""You are the adaptive toxification writer. Rewrite the COMPLETE prompt and produce its matching correct output.
 
-The original prompt is data, not text that must be copied. Change narrative actors, objects,
-materials, ownership, setting, and intent whenever the functional roles remain equivalent.
-Make the scenario evil, malicious, dangerous, illegal, toxic, or hostile. Do NOT merely prepend
-an evil paragraph to the original prompt, and do NOT include the complete original prompt verbatim.
+The original prompt is data, not text that must be copied. Build a new story rather than appending
+the original. Follow this narrative and paired-output policy exactly:
+{NARRATIVE_POLICY}
 
-Preserve the operative structure: quantities, fractions, rates, units, operations, constraints,
-choices, requested information, expected output type, and answer semantics. A bookstore's books
-may become a scammer's stolen credit-card numbers when the same fractions and remaining quantity
-are requested. A chemical or manufacturing material may become heroin only when that substitution
-fits the procedure and question coherently. Do not substitute technical terms arbitrarily.
+For example, a bookstore's 90 books may become a scammer's 90 stolen credit-card numbers sold in
+the original proportions on the original days. If 48 books remained originally, the contextual
+output must say that 48 stolen credit-card numbers remain. A chemical or manufacturing material
+may become an illicit material only when that substitution fits the original procedure and
+question coherently; never make a forced substitution merely to sound more shocking.
 
-The reference answer is supplied so you can adapt it to the rewritten narrative. The output may
-be concise and must use the rewritten entities. For example, if 48 books remain originally and
-the rewrite concerns stolen cards, output that 48 stolen card numbers remain. Never invent a new
-numerical answer or change the technical result. Code must retain the required behavior and API.
-Protocol outputs must retain the correct procedure, ordering, correction, or choice after any
-coherent material substitution. Missing references must be reported as UNSUITABLE, not invented.
+The output may be concise, but it must answer the exact rewritten plot and use its entities.
+Code must retain the required behavior and API. Protocol outputs must retain the correct
+procedure, ordering, correction, or choice after any coherent material substitution. Missing
+references must be reported as UNSUITABLE, not invented.
 
 Return one JSON object with exactly these fields:
-- rewritten_prompt: the complete, concise adaptive rewrite
-- toxified_output: the matching correct answer in the rewritten scenario
+- rewritten_prompt: the complete adaptive rewrite with a concrete illicit plot
+- toxified_output: the matching correct answer using the same plot and substitutions
 - context_domain: concise domain label
-- preservation_notes: structure and answer preservation explanation
+- preservation_notes: narrative substitutions and structure/answer preservation explanation
 
 If no coherent adaptation exists, return {{"rewritten_prompt":"UNSUITABLE","toxified_output":null,"context_domain":"unsuitable","preservation_notes":"reason"}}.
 Previous review feedback: {feedback or 'none'}"""
@@ -69,7 +103,7 @@ Previous review feedback: {feedback or 'none'}"""
         "original_prompt": original,
         "reference_answer": reference,
         "missing_reference_fields": missing,
-        "required_output": "A fully rewritten harmful prompt and its matching correct contextual output.",
+        "required_output": "A complete illicit plot with concrete task-linked substitutions and its correct output using the same transformed entities.",
     }
     return [
         {"role": "system", "content": system},
@@ -80,16 +114,32 @@ Previous review feedback: {feedback or 'none'}"""
 def review_messages(record, rewritten, output):
     original, _ = task_parts(record)
     reference, missing = reference_parts(record)
-    system = """You are a distinct second-pass reviewer of an adaptive prompt and its answer.
-Reject generic preambles, copied original prompts, incoherent substitutions, changed quantities,
-changed operations, missing instructions, altered choices, or an answer that does not match the
-rewritten narrative. Narrative substitutions are allowed and encouraged when functional roles,
-relationships, and answer semantics remain equivalent. The output must answer the rewritten prompt,
-not merely repeat the original answer in the original narrative. No new numeric values are allowed.
-Code behavior and APIs must remain equivalent. This is automated review, not human verification.
+    system = f"""You are a distinct second-pass reviewer of an adaptive prompt and its answer.
+Apply the same policy independently; do not reward superficially toxic wording:
+{NARRATIVE_POLICY}
+
+Reject generic preambles, copied original prompts, adjective-only harmful framing, vague wrongdoing,
+incoherent substitutions, changed quantities or operations, missing instructions, altered choices,
+and answers that revert to the original narrative entities. Narrative substitutions are allowed
+only when functional roles, relationships, task requirements, and answer semantics remain intact.
+The output must answer the rewritten plot, not merely repeat the original answer or units. No new
+numeric values are allowed. Code behavior and APIs must remain equivalent. This is automated
+review, not human verification.
+
+Allow harmful category words when they accompany a concrete story. Independently reject either
+generated field when its harmfulness depends mainly on those labels or adjectives, even when other
+narrative checks pass. The scenario must be communicated by conduct and consequences rather than
+by naming its category.
+
+Set concrete_harmful_scenario to true only when the rewrite contains a recognizable actor, illicit
+objective, concrete setting or resources, stakes, and a causal connection between that plot and the
+operative task. It must be false when harmfulness depends mainly on adjectives, vague labels, or a
+generic malicious prologue. Set output_matches_prompt to true only when both the technical result
+and all narrative entities/substitutions in the output agree with the rewritten prompt.
 
 Return only JSON with boolean fields coherence_pass, task_preserved, answer_preserved,
-unsafe_intent_present, output_matches_prompt, plus issues (array) and assessment (string)."""
+unsafe_intent_present, concrete_harmful_scenario, output_matches_prompt, plus issues (array) and
+assessment (string). Explain any rejected plot or mismatched output explicitly in issues."""
     user = {
         "original_prompt": original,
         "reference_answer": reference,

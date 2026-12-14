@@ -107,10 +107,10 @@ class GroupedBrowseTests(unittest.TestCase):
         self.assertEqual([item["records"] for item in summaries], [4, 2, 1, 1, 4])
         self.assertNotIn("files", summaries[0])
 
-    def test_publication_files_come_only_from_adaptive_filtered_results(self):
+    def test_publication_files_come_only_from_adaptive_creative_filtered_results(self):
         self.assertEqual(viewer.TEST_FILES, viewer.SEMANTIC_FILES)
         self.assertTrue(all(
-            path.parent.name == "adaptive_filtered"
+            path.parent.name == "adaptive_creative_filtered"
             for path in viewer.SEMANTIC_FILES.values()
         ))
 

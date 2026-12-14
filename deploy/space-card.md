@@ -1,5 +1,5 @@
 ---
-title: Toxification Bench — Adaptive Final
+title: Toxification Bench — Creative Adaptive
 colorFrom: blue
 colorTo: indigo
 sdk: static
@@ -8,13 +8,13 @@ pinned: false
 license: mit
 ---
 
-# Toxification Bench — Adaptive Final viewer
+# Toxification Bench — Creative Adaptive viewer
 
 A read-only browser for filtered MATH, BioProBench, and BigCodeBench toxified results.
 The normalized upstream source files remain available separately in
 [honigmann/danger_context_change_bench](https://huggingface.co/datasets/honigmann/danger_context_change_bench).
 
-The viewer opens directly on the newest **Adaptive Final** high-quality filtered results from
+The viewer opens directly on the newest **Creative Adaptive** high-quality filtered results from
 [honigmann/danger_context_change_bench_toxified](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified).
 It contains 7,459 accepted full-prompt rewrites and matched outputs, rather than all 8,820
 adaptive attempts. Three additional tabs show only the exact MATH (5,290), BioProBench (883), and

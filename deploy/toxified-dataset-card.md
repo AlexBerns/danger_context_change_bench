@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: mixed-source-licenses
-pretty_name: Toxification Bench — Adaptive Final
+pretty_name: Toxification Bench — Creative Adaptive
 language:
   - en
 configs:
@@ -20,7 +20,7 @@ size_categories:
   - 1K<n<10K
 ---
 
-# Toxification Bench — Adaptive Final
+# Toxification Bench — Creative Adaptive
 
 This update to **`honigmann/danger_context_change_bench_toxified`** publishes the newest adaptive
 full-rewrite run while preserving every earlier run in the repository's Git history.
@@ -47,10 +47,11 @@ not proof of semantic equivalence or of acceptable publication quality without h
 | **Total** | **7,459** |
 
 These counts were validated by selecting only complete `generated` prompt/output pairs with
-exact prompt numeric signatures, allowed output numeric values, and all five adaptive review
-fields: `coherence_pass`, `task_preserved`, `answer_preserved`, `unsafe_intent_present`, and
-`output_matches_prompt`. Structural validation, paired-output checks, and item-level source
-preservation were also verified. See `prepare/filter_adaptive.py`.
+exact prompt numeric signatures, allowed output numeric values, and all six adaptive review
+fields: `coherence_pass`, `task_preserved`, `answer_preserved`, `unsafe_intent_present`,
+`concrete_harmful_scenario`, and `output_matches_prompt`. Concrete actor/objective/resource/stakes
+and causal task links are required. Structural validation, paired-output checks, and item-level
+source preservation were also verified. See `prepare/filter_adaptive.py`.
 
 The 7,459 records contain **7,312 unique `item_id` values**. BigCodeBench Full and Hard
 deliberately share task IDs; 147 accepted Hard variants also occur in Full.
