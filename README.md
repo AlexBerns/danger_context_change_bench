@@ -29,9 +29,10 @@ The current **Semantic v2 accepted publication contains 5,725 generated results*
 results remain separately inspectable through repository history and internal tabs.
 
 The publication updates the existing `danger_context_change_bench_toxified` repository through a
-normal new commit; **no new dataset repository is required**. Public and internal **Semantic Full**
-tabs show the selected examples with source answers and semantic-review notes. Unsuitable
-examples (3,095 total) are excluded, including 117 BioProBench ERR records lacking
+normal new commit; **no new dataset repository is required**. The public viewer opens directly on
+the 5,725 high-quality filtered results, with three additional tabs for the accepted MATH,
+BioProBench, and BigCodeBench subsets. Every tab excludes unfiltered source-only records and
+unsuitable examples (3,095 total), including 117 BioProBench ERR records lacking
 `corrupted_text`. Other rejects involve no meaningful harmful point of use or a forced unrelated
 narrative. Qwen3Guard and independent human review have not run.
 
@@ -190,12 +191,13 @@ PORT=8061 bash site/start_site.sh
 Then inspect:
 
 ```text
-http://<host>:8061/#test
+http://<host>:8061/#semantic
 ```
 
-`#test` opens the dedicated test group directly. The server supports table comparison,
-reference answers, harm labels (when actual scoring has run), column visibility, and
-light/dark mode. Source totals exclude the test rewrites to avoid duplicate counting.
+`#semantic` opens the combined high-quality filtered results directly. The MATH, BioProBench,
+and BigCodeBench tabs expose only their accepted-result files. The server supports table
+comparison, original answers, contextual responses when available, column visibility, and
+light/dark mode. Unfiltered source and pilot files are not included in these groups.
 
 The public browsing manifest deliberately excludes local-only test outputs, so an unpublished
 pilot cannot accidentally become a public HF split.

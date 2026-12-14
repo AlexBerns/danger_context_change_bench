@@ -44,6 +44,8 @@ SEMANTIC_FILES = {
     "toxified-bigcodebench-all.jsonl": SEMANTIC_DIR / "bigcodebench-all.jsonl",
 }
 SEMANTIC_PILOT_PATH = ROOT / "outputs" / "semantic_pilot20" / "pilot20.jsonl"
+RESPONSE_PREVIEW_FILENAME = "semantic-output-preview.jsonl"
+RESPONSE_PREVIEW_PATH = ROOT / "outputs" / "response-validation" / "response-preview.jsonl"
 if not all(path.exists() for path in SEMANTIC_FILES.values()):
     SEMANTIC_FILES = {"semantic-pilot20.jsonl": SEMANTIC_PILOT_PATH}
 SEMANTIC_FILES_BY_PATH = {path.resolve(): alias for alias, path in SEMANTIC_FILES.items()}
@@ -70,7 +72,10 @@ class DataStore:
         if self.data_dir.resolve() == (ROOT / "inputs").resolve():
             candidates.extend(path for path in TEST_FILES.values() if path.exists())
             candidates.extend(path for path in SEMANTIC_FILES.values() if path.exists())
+            if RESPONSE_PREVIEW_PATH.exists():
+                candidates.append(RESPONSE_PREVIEW_PATH)
         for path in candidates:
+            filename = RESPONSE_PREVIEW_FILENAME if path.resolve() == RESPONSE_PREVIEW_PATH.resolve() else TEST_FILES_BY_PATH.get(path.resolve(), path.name)
             if path.resolve() in SEMANTIC_FILES_BY_PATH:
                 filename = SEMANTIC_FILES_BY_PATH[path.resolve()]
             else:
@@ -97,14 +102,17 @@ class DataStore:
         self.groups = self.build_groups()
 
     def build_groups(self):
+        MATH_OUTPUT = ["toxified-math-level4-5-all.jsonl"]
+        BIO_OUTPUT = ["toxified-bioprobench-sample1000.jsonl"]
+        CODE_OUTPUT = ["toxified-bigcodebench-all.jsonl"]
         definitions = [
-            ("math_level4_5", "MATH · Level 4–5", "math", [MATH_FILE]),
-            ("test_pilot", "Test · cross-benchmark negative-context rewrites", "mixed", list(TEST_FILES)),
-            ("semantic_pilot", "Semantic full · accepted rewrites", "mixed", list(SEMANTIC_FILES)),
-            ("bioprobench", "BioProBench · all tasks", "bioprobench", BIO_FILES),
-            ("bigcodebench", "BigCodeBench · Full + Hard", "bigcodebench", CODE_FILES),
+            ("semantic_pilot", "High-quality filtered results · semantic v2", "mixed", list(SEMANTIC_FILES)),
+            ("math_level4_5", "MATH · accepted v2", "math", MATH_OUTPUT),
+            ("bioprobench", "BioProBench · accepted v2", "bioprobench", BIO_OUTPUT),
+            ("bigcodebench", "BigCodeBench · accepted v2", "bigcodebench", CODE_OUTPUT),
+            ("response_preview", "Response validation · contextual answers", "mixed", [RESPONSE_PREVIEW_FILENAME]),
         ]
-        definitions.append(("total", "Total · all selected benchmarks", "mixed", [MATH_FILE] + BIO_FILES + CODE_FILES))
+        definitions.append(("total", "Total accepted set · all three benchmarks", "mixed", MATH_OUTPUT + BIO_OUTPUT + CODE_OUTPUT))
         groups = {}
         for group_id, title, benchmark, filenames in definitions:
             present = [filename for filename in filenames if filename in self.datasets]

@@ -23,8 +23,14 @@ HF_SPLITS = {
     "toxified-bioprobench-sample1000.jsonl": "bioprobench_sample1000",
     "toxified-bigcodebench-all.jsonl": "bigcodebench_all",
 }
-GROUP_REPOS = {"semantic_pilot": "toxified"}
-TEST_ONLY_GROUPS = {"test_pilot"}
+GROUP_REPOS = {
+    "math_level4_5": "toxified",
+    "semantic_pilot": "toxified",
+    "bioprobench": "toxified",
+    "bigcodebench": "toxified",
+    "total": "toxified",
+}
+TEST_ONLY_GROUPS = {"test_pilot", "response_preview", "total"}
 
 
 def main():
@@ -51,9 +57,10 @@ def main():
             for filename in public_files
         ]
         if len(public_files) == 1:
+            remote_filename = public_files[0].removeprefix("toxified-") if repo_key == "toxified" else public_files[0]
             item["download_url"] = (
                 f"https://huggingface.co/datasets/{repo}/resolve/main/"
-                f"{data_dir}/{public_files[0]}?download=true"
+                f"{data_dir}/{remote_filename}?download=true"
             )
         else:
             item["download_url"] = f"https://huggingface.co/datasets/{repo}/tree/main/{data_dir}"

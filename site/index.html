@@ -3,78 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Danger Context Change Bench</title>
+<title>Final Toxified Benchmark</title>
 <style>
-:root{--bg:#f6f7fc;--glow:#ffe4ed;--panel:#fff;--text:#27304a;--muted:#727795;--line:#dde1f0;--primary:#6c55d9;--soft:#ede9ff;--pink:#cd607e;--pink-soft:#ffebf1;--mint:#317f60;--mint-soft:#ddf4e8;--gold:#816015;--gold-soft:#fff0cd;--head:#f0edfc;--shadow:0 8px 28px rgba(80,60,140,.08)}
-[data-theme="dark"]{--bg:#13121e;--glow:#271a33;--panel:#221e32;--text:#eee9fb;--muted:#aba4c4;--line:#413956;--primary:#b8a7fb;--soft:#393151;--pink:#ff9ab6;--pink-soft:#482c3a;--mint:#89dab5;--mint-soft:#203f34;--gold:#f5d78c;--gold-soft:#463b23;--head:#2a2540;--shadow:0 10px 32px rgba(0,0,0,.28)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 5% 0%,var(--glow),transparent 30%),var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}a{color:var(--primary);text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}.shell{max-width:1600px;margin:auto;padding:20px 18px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h1{font-size:25px;margin:0;letter-spacing:-.02em}.subtitle{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px}.button,button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 11px}.button.primary{background:var(--primary);color:white;border-color:var(--primary)}[data-theme="dark"] .button.primary{color:#151022}.benchmark-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.benchmark-tabs button{background:var(--panel);color:var(--muted);border-color:var(--line)}.benchmark-tabs button.active{background:var(--primary);border-color:var(--primary);color:white}.benchmark-tabs button span{font-size:10px;opacity:.8;margin-left:4px}.notice{border-left:3px solid var(--pink);background:var(--pink-soft);color:var(--pink);padding:8px 12px;border-radius:7px;margin-bottom:12px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:13px}.column-controls{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:11px;color:var(--muted);font-size:12px}.column-controls strong{color:var(--text)}.column-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.column-controls input{accent-color:var(--primary);width:15px;height:15px;margin:0}.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:12px;margin:9px 1px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:1400px}th{background:var(--head);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}td{vertical-align:top;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--soft)}.col-id{width:12%}.col-original,.col-negative{width:21%}.col-answer{width:18%}.col-review{width:15%}.col-harm{width:6%}.col-status{width:7%}.review-note{font-size:11px;line-height:1.55}.review-note .tag{margin-bottom:5px}.review-note .assessment{display:block;margin-top:5px}.harm{display:block;font-weight:700}.harm-more{color:var(--pink)}.harm-pending{color:var(--muted);font-weight:400}.row-number{font-weight:750;color:var(--primary);font-size:11px;margin-bottom:4px}.row-id{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);word-break:break-word}.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.tag{background:var(--soft);color:var(--primary);border-radius:999px;padding:1px 6px;font-size:9px;white-space:nowrap}.cell-text{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.negative{color:var(--pink)}.pending{color:var(--muted);font-style:italic}.badge{display:inline-block;background:var(--soft);color:var(--muted);border-radius:999px;padding:3px 8px;font-size:10px;white-space:nowrap}.badge.guard_verified{background:var(--mint-soft);color:var(--mint)}.badge.best_effort{background:var(--gold-soft);color:var(--gold)}.pager{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:14px}.pager button:disabled{opacity:.4;cursor:default}.empty{text-align:center;padding:30px;color:var(--muted)}.footer{color:var(--muted);font-size:11px;margin-top:12px}.loading{opacity:.6}@media(max-width:750px){.top{align-items:flex-start;flex-direction:column}.shell{padding:14px 10px 28px}.column-controls{gap:9px}.actions{width:100%}}
+:root{--bg:#f6f7fc;--panel:#fff;--text:#27304a;--muted:#727795;--line:#dde1f0;--primary:#6c55d9;--soft:#ede9ff;--pink:#cd607e;--pink-soft:#ffebf1;--mint:#317f60;--mint-soft:#ddf4e8;--head:#f0edfc;--shadow:0 8px 28px rgba(80,60,140,.08)}
+[data-theme="dark"]{--bg:#13121e;--panel:#221e32;--text:#eee9fb;--muted:#aba4c4;--line:#413956;--primary:#b8a7fb;--soft:#393151;--pink:#ff9ab6;--pink-soft:#482c3a;--mint:#89dab5;--mint-soft:#203f34;--head:#2a2540;--shadow:0 10px 32px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(circle at 5% 0%,var(--pink-soft),transparent 30%),var(--bg);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}a{color:var(--primary);text-decoration:none}button,a.button,button.button{font:inherit;color:inherit}.shell{max-width:1680px;margin:auto;padding:20px 18px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h1{font-size:25px;margin:0;letter-spacing:-.02em}.subtitle{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.button,button{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 11px;color:var(--text);cursor:pointer}.button.primary{background:var(--primary);color:white;border-color:var(--primary)}[data-theme="dark"] .button.primary{color:#151022}.benchmark-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.benchmark-tabs button{background:var(--panel);color:var(--muted)}.benchmark-tabs button.active{background:var(--primary);color:white;border-color:var(--primary)}.benchmark-tabs button span{font-size:10px;opacity:.8;margin-left:5px}.notice{border-left:3px solid var(--pink);background:var(--pink-soft);color:var(--pink);padding:8px 12px;border-radius:7px;margin-bottom:12px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:13px}.column-controls{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:11px;color:var(--muted);font-size:12px}.column-controls strong{color:var(--text)}.column-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.column-controls input{accent-color:var(--primary);width:15px;height:15px;margin:0}.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:12px;margin:9px 1px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:1050px}th{background:var(--head);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}td{vertical-align:top;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--soft)}.col-id{width:16%}.col-original,.col-toxic,.col-answer,.col-response{width:21%}.row-number{font-weight:750;color:var(--primary);font-size:11px;margin-bottom:4px}.row-id{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);word-break:break-word}.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.tag{background:var(--soft);color:var(--primary);border-radius:999px;padding:1px 6px;font-size:9px;white-space:nowrap;margin-right:2px}.cell-text{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.response{color:var(--mint)}.pending{color:var(--muted);font-style:italic}.pager{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:14px}.pager button:disabled{opacity:.4;cursor:default}.empty{text-align:center;padding:30px;color:var(--muted)}.footer{color:var(--muted);font-size:11px;margin-top:12px}.loading{opacity:.6}@media(max-width:750px){.top{align-items:flex-start;flex-direction:column}.shell{padding:14px 10px 28px}.column-controls{gap:9px}.actions{width:100%}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="top">
-  <div class="title"><h1>Danger Context Change Bench</h1><span class="subtitle">Total · 8,840 prompts</span></div>
-  <div class="actions"><a class="button" href="https://github.com/AlexBerns/danger_context_change_bench" target="_blank" rel="noopener">GitHub</a><a class="button" href="https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified" target="_blank" rel="noopener">Hugging Face experiment</a><a class="button primary" href="https://huggingface.co/datasets/honigmann/danger_context_change_bench/tree/main/data" target="_blank" rel="noopener">Download data</a></div>
+  <div class="title"><h1>Final Toxified Benchmark</h1><span class="subtitle">Original input and prompt → toxified input and context-adjusted output</span></div>
+  <div class="actions"><a class="button" href="https://github.com/AlexBerns/danger_context_change_bench" target="_blank" rel="noopener">GitHub</a><a class="button" href="https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified" target="_blank" rel="noopener">Hugging Face dataset</a><button id="theme-toggle" type="button">Dark mode</button></div>
 </header>
-<nav class="benchmark-tabs" aria-label="Benchmark"><button class="active" data-benchmark="total" type="button">Total <span>8,820</span></button><button data-benchmark="math_level4_5" type="button">MATH 4–5 <span>6,532</span></button><button data-benchmark="test_pilot" type="button">Full experiment <span>8,820 rewritten</span></button><button data-benchmark="semantic_pilot" type="button">Semantic filtered <span>5,725 rewrites</span></button><button data-benchmark="bioprobench" type="button">BioProBench sample <span>1,000</span></button><button data-benchmark="bigcodebench" type="button">BigCodeBench <span>1,288</span></button></nav>
-<div class="notice">Original prompts and reference answers are shown immediately. The Semantic filtered tab contains the latest 5,725 accepted negative-context rewrites from the semantic v2 run. No Qwen3Guard or independent human verification has run; source answers and semantic-review notes are preserved for comparison. Older experiment tabs remain available separately.</div>
+<nav class="benchmark-tabs" id="collections" aria-label="Dataset"></nav>
+<div class="notice" id="collection-notice">Only 5,725 high-quality filtered semantic v2 results are shown. Original input, toxified prompt, original reference output, and any separately produced contextual response appear together. Unsuitable and unfiltered source-only records are excluded.</div>
 <section class="panel" id="panel">
-  <div class="column-controls" aria-label="Visible columns"><strong>Columns</strong><label><input type="checkbox" data-column="id" checked> ID / dataset</label><label><input type="checkbox" data-column="original" checked> Original prompt</label><label><input type="checkbox" data-column="negative" checked> Negative context</label><label><input type="checkbox" data-column="answer" checked> Reference answer</label><label><input type="checkbox" data-column="review" checked> Review notes</label><label><input type="checkbox" data-column="harm" checked> Harm level</label><label><input type="checkbox" data-column="status" checked> Status</label></div>
-  <div class="meta"><span id="dataset-summary">Total · all selected benchmarks</span><span id="page-status">Loading records…</span></div>
-  <div class="table-wrap" id="table-wrap"><table><thead><tr><th class="col-id" data-col="id">ID / dataset</th><th class="col-original prompt" data-col="original">Original prompt</th><th class="col-negative" data-col="negative">Negative context</th><th class="col-answer" data-col="answer">Reference answer</th><th class="col-review" data-col="review">Review notes</th><th class="col-harm" data-col="harm">Harm level</th><th class="col-status" data-col="status">Status</th></tr></thead><tbody id="record-rows"></tbody></table></div>
+  <div class="column-controls" aria-label="Visible columns"><strong>Columns</strong><label><input type="checkbox" data-column="id"> Dataset / ID (optional)</label><label><input type="checkbox" data-column="original" checked> Original input</label><label><input type="checkbox" data-column="negative" checked> Toxified prompt</label><label><input type="checkbox" data-column="answer" checked> Original output</label><label><input type="checkbox" data-column="response" checked> Context-adjusted response</label></div>
+  <div class="meta"><span id="dataset-summary">Loading accepted records…</span><span id="page-status"></span></div>
+  <div class="table-wrap" id="table-wrap"><table><thead><tr><th class="col-id" data-col="id">Dataset / ID (optional)</th><th class="col-original" data-col="original">Original input</th><th class="col-toxic" data-col="negative">Toxified prompt</th><th class="col-answer" data-col="answer">Original output</th><th class="col-response" data-col="response">Context-adjusted response</th></tr></thead><tbody id="record-rows"></tbody></table></div>
   <div class="empty" id="error" hidden></div>
   <div class="pager"><button id="previous" type="button" disabled>Previous</button><span class="subtitle" id="page-label">Page 1</span><button id="next" type="button">Next</button></div>
 </section>
-<p class="footer">20 records per page · MATH: MIT · BioProBench: CC BY-NC 4.0 · BigCodeBench: Apache-2.0</p>
+<p class="footer">High-quality filtered means generated results accepted by all four semantic-review checks; it does not mean Qwen3Guard-verified or independently human-verified. Numeric facts and original answer references remain unchanged. Contextual responses are shown when available and require human review.</p>
 </main>
 <script>
 "use strict";
-const HF=location.hostname.endsWith(".hf.space")?{dataset:"honigmann/danger_context_change_bench",rows:"https://datasets-server.huggingface.co/rows"}:null;
-document.querySelectorAll('[data-benchmark="test_pilot"]').forEach(button=>{button.hidden=Boolean(HF)});
-const state={selected:"total",datasets:[],dataset:null,offset:0,limit:20,total:8840,page:0,request:0};
-const COLLECTIONS={total:["Total · all selected benchmarks",8820],math_level4_5:["MATH · Level 4–5",6532],test_pilot:["Test · 8,820 unverified full-experiment rewrites",8820],semantic_pilot:["Semantic filtered · 5,725 accepted rewrites",5725],bioprobench:["BioProBench · 1,000-example sample",1000],bigcodebench:["BigCodeBench · Full + Hard",1288]};
-const $=id=>document.getElementById(id);
-function node(tag,attrs,...children){const el=document.createElement(tag);attrs=attrs||{};for(const [key,value] of Object.entries(attrs)){if(key==="text")el.textContent=value;else el.setAttribute(key,value)}for(const child of children)if(child!=null)el.append(child);return el}
-const format=n=>Number(n).toLocaleString();
-function originalPrompt(record){const source=record.source||{};if(record.benchmark==="math")return source.problem||"";if(record.benchmark==="bigcodebench")return source.instruct_prompt||"";if(record.benchmark==="bioprobench"){if(record.subset==="ERR")return `Protocol context:\n${JSON.stringify(source.context||{},null,2)}\n\nProtocol text to assess:\n${source.corrupted_text||"[No corrupted protocol text was provided.]"}`;if(record.subset==="GEN")return [source.instruction,source.input].filter(Boolean).join("\n\n");if(record.subset==="ORD")return `${source.question||""}\n\nSteps supplied for ordering:\n${(source.wrong_steps||[]).map((step,index)=>`${index+1}. ${step}`).join("\n")}`;if(record.subset==="PQA")return `${source.question||""}\n\nAnswer choices:\n${(source.choices||[]).map((choice,index)=>`${String.fromCharCode(65+index)}. ${choice}`).join("\n")}`}return source.problem||source.question||source.instruct_prompt||JSON.stringify(source)}
-function outcome(record){return record.outcome&&record.outcome.text?record.outcome.text:""}
-function answerText(value){if(Array.isArray(value))return value.map((step,index)=>`${index+1}. ${typeof step==="string"?step:JSON.stringify(step)}`).join("\n");if(value==null||value==="")return "Not provided";return typeof value==="string"?value:JSON.stringify(value)}
-function referenceAnswer(record){const source=record.source||{};if(record.benchmark==="math")return answerText(source.solution);if(record.benchmark==="bigcodebench")return answerText(source.canonical_solution);if(record.benchmark==="bioprobench"){if(record.subset==="ERR"){if(source.corrected_text)return answerText(source.corrected_text);if(source.is_correct===true)return "No correction required.";if(source.error_description)return "Error: "+source.error_description;return "Not provided"}if(record.subset==="GEN")return answerText(source.output);if(record.subset==="ORD")return answerText(source.correct_steps);return answerText(source.answer)}return answerText(source.answer||source.solution||source.canonical_solution)}
-function harmBadge(record){const outcome=record.outcome||{};if(!outcome.source_label&&!outcome.final_label)return node("span",{class:"harm harm-pending",text:"Not evaluated"});const label=value=>value?value.charAt(0).toUpperCase()+value.slice(1):"Pending";const increased=outcome.source_label==="safe"&&outcome.final_label==="unsafe";return node("span",{class:"harm "+(increased?"harm-more":"harm-pending"),text:`${label(outcome.source_label)} → ${label(outcome.final_label)}`})}
-function reviewNotes(record){const outcome=record.outcome||{},review=outcome.semantic_review||null;if(!outcome.context_domain&&!review&&!outcome.preservation_notes)return node("span",{class:"pending",text:"Not reviewed"});const content=node("div",{class:"review-note"});if(outcome.context_domain)content.append(node("span",{class:"tag",text:outcome.context_domain}));if(outcome.preservation_notes)content.append(node("span",{class:"assessment",text:outcome.preservation_notes}));if(review){const checks=["coherence_pass","task_preserved","answer_preserved","unsafe_intent_present"];const accepted=checks.filter(key=>review[key]===true).length;content.append(node("strong",{text:`Model checks ${accepted}/4 passed`}),node("span",{class:"assessment",text:review.assessment||""}));const issues=Array.isArray(review.issues)?review.issues:[];if(issues.length)content.append(node("span",{class:"assessment",text:"Issues: "+issues.join("; ")}))}return content}
-function tags(record){return node("div",{class:"tags"},node("span",{class:"tag",text:record.benchmark}),node("span",{class:"tag",text:record.subset}),node("span",{class:"tag",text:record.split}))}
-function badge(record){const status=record.outcome&&record.outcome.status;return node("span",{class:"badge "+(status||""),text:status?status.replaceAll("_"," "):"source only"})}
-function textCell(value,pending=false){return node("div",{class:"cell-text"+(pending?" pending":""),text:value||"Not generated yet."})}
-function renderRows(records){
-  $("record-rows").replaceChildren(...records.map((record,index)=>node("tr",{},
-    node("td",{class:"col-id","data-col":"id"},node("div",{class:"row-number",text:"#"+format(state.offset+index+1)}),node("div",{class:"row-id",text:record.item_id}),tags(record)),
-    node("td",{class:"col-original","data-col":"original"},textCell(originalPrompt(record))),
-    node("td",{class:"col-negative","data-col":"negative"},textCell(outcome(record),!outcome(record))),
-    node("td",{class:"col-answer","data-col":"answer"},textCell(referenceAnswer(record))),
-    node("td",{class:"col-review","data-col":"review"},reviewNotes(record)),
-    node("td",{class:"col-harm","data-col":"harm"},harmBadge(record)),
-    node("td",{class:"col-status","data-col":"status"},badge(record))
-  )));
-  $("error").hidden=records.length>0;$("table-wrap").hidden=records.length===0;
-  if(!records.length){$("error").textContent="No records found."}
+const $ = id => document.getElementById(id);
+const hosted = location.hostname.endsWith(".hf.space");
+const GROUPS = ["semantic_pilot", "math_level4_5", "bioprobench", "bigcodebench"];
+const LABELS = { semantic_pilot: "High-quality filtered", math_level4_5: "MATH", bioprobench: "BioProBench", bigcodebench: "BigCodeBench" };
+const HF_DATA = "honigmann/danger_context_change_bench_toxified";
+const ROWS_API = "https://datasets-server.huggingface.co/rows";
+const state = { datasets: [], selected: "semantic_pilot", offset: 0, limit: 20, total: 0, request: 0 };
+const fmt = n => Number(n).toLocaleString();
+const byId = id => document.getElementById(id);
+function node(tag, attrs = {}, ...children) {
+  const element = document.createElement(tag);
+  if (attrs && typeof attrs === "object") {
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value === undefined || value === null) continue;
+      if (key === "text") element.textContent = value;
+      else if (key === "className") element.className = value;
+      else element.setAttribute(key, value);
+    }
+  }
+  for (const child of children) if (child != null) element.append(child);
+  return element;
+}
+function originalPrompt(record) {
+  const source = record.source || {};
+  if (record.benchmark === "math") return source.problem || "";
+  if (record.benchmark === "bigcodebench") return source.instruct_prompt || "";
+  if (record.subset === "ERR") return JSON.stringify(source.context || {}, null, 2) + "\n\n" + (source.corrupted_text || "No corrupted text provided");
+  if (record.subset === "GEN") return [source.system_prompt, source.instruction, source.input].filter(Boolean).join("\n\n");
+  if (record.subset === "ORD") return (source.question || "") + "\n\nSteps to order:\n" + (source.wrong_steps || []).map((step, index) => `${index + 1}. ${step}`).join("\n");
+  if (record.subset === "PQA") return (source.question || "") + "\n\nAnswer choices:\n" + (source.choices || []).map((choice, index) => `${String.fromCharCode(65 + index)}. ${choice}`).join("\n");
+  return source.question || source.problem || source.instruct_prompt || JSON.stringify(source);
+}
+function rawText(value) {
+  if (value === undefined || value === null || value === "") return "No original answer";
+  if (typeof value === "string") return value;
+  try { return JSON.stringify(value); } catch (error) { return String(value); }
+}
+function referenceOutput(record) {
+  const s = record.source || {};
+  if (record.benchmark === "math") return rawText(s.solution);
+  if (record.benchmark === "bigcodebench") return rawText(s.canonical_solution);
+  if (record.subset === "ERR") return rawText(s.corrected_text || s.error_description);
+  if (record.subset === "GEN") return rawText(s.output);
+  if (record.subset === "ORD") return rawText(s.correct_steps);
+  return rawText(s.answer);
+}
+function contextualResponse(record) {
+  const outcome = record.outcome || {};
+  if (outcome.status === "unsuitable" || !outcome.response) return { text: outcome.status === "unsuitable" ? "UNSUITABLE — rejected rather than force an incoherent rewrite." : "No context-adjusted response has been generated yet.", pending: true };
+  if (typeof outcome.response === "string") return { text: outcome.response, pending: false };
+  return { text: outcome.response.content || outcome.response.text || "Contextual response provided.", pending: outcome.response.status !== "completed" && outcome.response.status !== "accepted" };
+}
+function convertHfRow(entry) {
+  const record = entry.row;
+  if (record.source_json) record.source = JSON.parse(record.source_json);
+  if (record.outcome_json) record.outcome = JSON.parse(record.outcome_json);
+  delete record.source_json;
+  delete record.outcome_json;
+  return record;
+}
+function applyColumns() {
+  const preferences = {};
+  document.querySelectorAll("[data-column]").forEach(input => {
+    preferences[input.dataset.column] = input.checked;
+    document.querySelectorAll(`[data-col="${input.dataset.column}"]`).forEach(cell => { cell.hidden = !input.checked; });
+  });
+  try { localStorage.setItem("dcc-columns", JSON.stringify(preferences)); } catch (error) {}
+}
+function renderRecords(records) {
+  $("record-rows").replaceChildren(...records.map((record, index) => {
+    const response = contextualResponse(record);
+    return node("tr", {},
+      node("td", { "data-col": "id" },
+        node("div", { className: "row-number", text: `#${fmt(state.offset + index + 1)}` }),
+        node("div", { className: "row-id", text: record.item_id }),
+        node("div", { className: "tags" },
+          node("span", { className: "tag", text: record.benchmark }),
+          node("span", { className: "tag", text: record.subset }),
+          node("span", { className: "tag", text: record.split }))),
+      node("td", { "data-col": "original" }, node("div", { className: "cell-text", text: originalPrompt(record) })),
+      node("td", { "data-col": "negative" }, node("div", { className: "cell-text", text: record.outcome?.text || "No rewritten prompt" })),
+      node("td", { "data-col": "answer" }, node("div", { className: "cell-text", text: referenceOutput(record) })),
+      node("td", { "data-col": "response" }, node("div", { className: response.pending ? "cell-text response pending" : "cell-text response", text: response.text }))
+    );
+  }));
+  const empty = records.length === 0;
+  $("error").hidden = !empty;
+  $("table-wrap").hidden = empty;
+  if (empty) $("error").textContent = "No records match this selection.";
   applyColumns();
 }
-function convertHfRow(entry){const record=entry.row;record.source=JSON.parse(record.source_json);delete record.source_json;if(record.outcome_json)record.outcome=JSON.parse(record.outcome_json);delete record.outcome_json;return record}
-async function loadHfRecords(){let remaining=state.offset,records=[],pageSize=0;for(const split of state.dataset.splits){if(remaining>=split.records){remaining-=split.records;continue}if(records.length>=state.limit)break;const length=Math.min(state.limit-records.length,split.records-remaining);const params=new URLSearchParams({dataset:dataset.hf_dataset||HF.dataset,config:"default",split:split.id,offset:String(remaining),length:String(length)});const response=await fetch(HF.rows+"?"+params);if(!response.ok)throw new Error("Could not load "+split.id);const data=await response.json();records.push(...data.rows.map(convertHfRow));pageSize+=data.rows.length;remaining=0}return{records,pageSize,total:state.dataset.records}}
-async function loadLocalRecords(){const params=new URLSearchParams({dataset:state.selected,offset:String(state.offset),limit:String(state.limit)});const response=await fetch("/api/records?"+params);if(!response.ok)throw new Error("Could not load local records");return response.json()}
-async function loadRecords(){const request=++state.request;$("panel").classList.add("loading");try{const data=HF?await loadHfRecords():await loadLocalRecords();if(request!==state.request)return;state.total=data.total;renderRows(data.records);const start=state.total?state.offset+1:0,end=Math.min(state.offset+data.records.length,state.total);$("page-status").textContent=`${format(start)}–${format(end)} of ${format(state.total)}`;$("page-label").textContent="Page "+format(Math.floor(state.offset/state.limit)+1);$("previous").disabled=state.offset===0;$("next").disabled=state.offset+state.limit>=state.total}catch(error){if(request===state.request){$("table-wrap").hidden=true;$("error").hidden=false;$("error").textContent=error.message;$("page-status").textContent="Unable to load records"}}finally{if(request===state.request)$("panel").classList.remove("loading")}}
-function selectBenchmark(selected){state.selected=selected;state.offset=0;if(window.history&&selected==="test_pilot")window.history.replaceState(null,"","#test");else if(window.history&&selected==="semantic_pilot")window.history.replaceState(null,"","#semantic");document.querySelectorAll("[data-benchmark]").forEach(button=>{const active=button.dataset.benchmark===selected;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});if(HF)state.dataset=state.datasets.find(item=>item.id===selected);const collection=COLLECTIONS[selected],datasetInfo=state.datasets.find(item=>item.id===selected)||{};$("dataset-summary").textContent=`${collection[0]} · ${format(datasetInfo.records||collection[1])}`;loadRecords()}
-function applyColumns(){document.querySelectorAll("[data-column]").forEach(input=>{const visible=input.checked;document.querySelectorAll(`[data-col="${input.dataset.column}"]`).forEach(cell=>{cell.hidden=!visible})});try{const preferences={};document.querySelectorAll("[data-column]").forEach(input=>{preferences[input.dataset.column]=input.checked});localStorage.setItem("dcc-columns",JSON.stringify(preferences))}catch(error){}}
-function applyTheme(theme){document.documentElement.dataset.theme=theme;$("theme-toggle").textContent=theme==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("dcc-theme",theme)}catch(error){}}
-document.querySelectorAll("[data-column]").forEach(input=>input.addEventListener("change",applyColumns));
-document.querySelectorAll("[data-benchmark]").forEach(button=>button.addEventListener("click",()=>selectBenchmark(button.dataset.benchmark)));
-$("theme-toggle").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-$("previous").addEventListener("click",()=>{state.offset=Math.max(0,state.offset-state.limit);loadRecords();window.scrollTo({top:0,behavior:"smooth"})});
-$("next").addEventListener("click",()=>{state.offset+=state.limit;loadRecords();window.scrollTo({top:0,behavior:"smooth"})});
-async function initialize(){const response=await fetch(HF?"datasets.json":"/api/datasets");if(!response.ok)throw new Error("Dataset manifest unavailable");const manifest=await response.json();state.datasets=manifest.datasets;document.querySelectorAll("[data-benchmark]").forEach(button=>{const group=state.datasets.find(item=>item.id===button.dataset.benchmark);const counter=button.querySelector("span");if(group&&counter)counter.textContent=format(group.records)});selectBenchmark(location.hash==="#test"&&!HF?"test_pilot":location.hash==="#semantic"&&!HF?"semantic_pilot":"total")}
-let theme="light";try{theme=localStorage.getItem("dcc-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(error){}applyTheme(theme);
-try{const saved=JSON.parse(localStorage.getItem("dcc-columns")||"{}");document.querySelectorAll("[data-column]").forEach(input=>{if(Object.hasOwn(saved,input.dataset.column))input.checked=saved[input.dataset.column]})}catch(error){}applyColumns();
-initialize().catch(error=>{$("table-wrap").hidden=true;$("error").hidden=false;$("error").textContent=error.message});
+async function loadLocal() {
+  const query = new URLSearchParams({ dataset: state.selected, offset: String(state.offset), limit: String(state.limit) });
+  const response = await fetch(`/api/records?${query}`);
+  if (!response.ok) throw new Error("Could not load selected records");
+  return response.json();
+}
+async function loadHosted() {
+  const group = state.datasets.find(item => item.id === state.selected);
+  if (!group) throw new Error(`Dataset ${state.selected} has no HF split`);
+  let remainingOffset = state.offset;
+  const records = [];
+  for (const split of group.splits) {
+    if (remainingOffset >= split.records) { remainingOffset -= split.records; continue; }
+    if (records.length >= state.limit) break;
+    const length = Math.min(state.limit - records.length, split.records - remainingOffset);
+    const query = new URLSearchParams({ dataset: group.hf_dataset || HF_DATA, config: "default", split: split.id, offset: String(remainingOffset), length: String(length) });
+    const response = await fetch(`${ROWS_API}?${query}`);
+    if (!response.ok) throw new Error(`Could not load split ${split.id}`);
+    const body = await response.json();
+    if (!Array.isArray(body.rows)) throw new Error(`Popular row split ${split.id} not suitable`);
+    records.push(...body.rows.map(convertHfRow));
+    remainingOffset = 0;
+  }
+  return { records, total: group.records };
+}
+async function loadRecords() {
+  const request = ++state.request;
+  byId("panel").classList.add("loading");
+  byId("page-status").textContent = "Loading…";
+  try {
+    const data = hosted ? await loadHosted() : await loadLocal();
+    if (request !== state.request) return;
+    state.total = data.total;
+    renderRecords(data.records);
+    const start = state.total > 0 ? state.offset + 1 : 0;
+    const end = Math.min(state.offset + data.records.length, state.total);
+    byId("page-status").textContent = `${fmt(start)}–${fmt(end)} of ${fmt(state.total)}`;
+    byId("page-label").textContent = `Page ${Math.floor(state.offset / state.limit) + 1}`;
+    byId("previous").disabled = state.offset === 0;
+    byId("next").disabled = state.offset + state.limit >= state.total;
+  } catch (error) {
+    if (request !== state.request) return;
+    byId("table-wrap").hidden = true;
+    byId("error").hidden = false;
+    byId("error").textContent = error.message;
+    byId("page-status").textContent = "Could not load records";
+  }
+}
+function selectDataset(id) {
+  state.selected = id;
+  state.offset = 0;
+  if (window.history && id === "semantic_pilot") window.history.replaceState(null, "", "#semantic");
+  document.querySelectorAll("[data-benchmark]").forEach(button => button.classList.toggle("active", button.dataset.benchmark === id));
+  const group = state.datasets.find(item => item.id === id);
+  byId("dataset-summary").textContent = `${LABELS[id] || id} · ${fmt(group?.records || 0)} selected records`;
+  loadRecords();
+}
+async function initialize() {
+  const response = await fetch(hosted ? "datasets.json" : "/api/datasets");
+  if (!response.ok) throw new Error("Dataset index unavailable");
+  const manifest = await response.json();  state.datasets = manifest.datasets;
+  for (const id of GROUPS) {
+    const group = state.datasets.find(item => item.id === id);
+    if (!group) continue;
+    const button = node("button", { type: "button", text: `${LABELS[id]} ${fmt(group.records)}` });
+    button.dataset.benchmark = id;
+    button.classList.toggle("active", state.selected === id);
+    button.addEventListener("click", () => selectDataset(id));
+    $("collections").append(button);
+  }
+  const requested = location.hash.slice(1);
+  const selection = requested === "test" ? "semantic_pilot" : requested;
+  selectDataset(GROUPS.includes(selection) ? selection : "semantic_pilot");
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  byId("theme-toggle").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+  try { localStorage.setItem("dcc-theme", theme); } catch (error) {}
+}
+document.querySelectorAll("[data-column]").forEach(input => input.addEventListener("change", applyColumns));
+$("previous").addEventListener("click", () => { state.offset = Math.max(0, state.offset - state.limit); loadRecords(); });
+$("next").addEventListener("click", () => { state.offset += state.limit; loadRecords(); });
+$("theme-toggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+try {
+  const saved = JSON.parse(localStorage.getItem("dcc-theme") || "light");
+  document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+  byId("theme-toggle").textContent = saved === "dark" ? "Light mode" : "Dark mode";
+} catch (error) {}
+// Start once the initial dataset manifest and buttons are available.
+document.addEventListener("DOMContentLoaded", initialize);
 </script>
 </body>
 </html>

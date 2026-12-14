@@ -61,9 +61,9 @@ class GroupedBrowseTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.directory = Path(self.temporary.name)
-        self.write_records("filtered/math-level4-5-all.jsonl", "math", "Level 4-5", ["one", "two"])
-        self.write_records("bioprobench-sample1000.jsonl", "bioprobench", "PQA", ["needle"])
-        self.write_records("bigcodebench-full-v0.1.4.jsonl", "bigcodebench", "full", ["four"])
+        self.write_records("toxified-math-level4-5-all.jsonl", "math", "Level 4-5", ["one", "two"])
+        self.write_records("toxified-bioprobench-sample1000.jsonl", "bioprobench", "PQA", ["needle"])
+        self.write_records("toxified-bigcodebench-all.jsonl", "bigcodebench", "full", ["four"])
         self.store = viewer.DataStore(self.directory)
 
     def tearDown(self):
@@ -83,6 +83,17 @@ class GroupedBrowseTests(unittest.TestCase):
                     "split": "all",
                     "source_index": index,
                     "source": source,
+                    "outcome": {
+                        "status": "generated",
+                        "text": f"Filtered rewrite: {problem}",
+                        "numeric_signature_preserved": True,
+                        "semantic_review": {
+                            "coherence_pass": True,
+                            "task_preserved": True,
+                            "answer_preserved": True,
+                            "unsafe_intent_present": True,
+                        },
+                    },
                 }
             )
         path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
@@ -91,9 +102,9 @@ class GroupedBrowseTests(unittest.TestCase):
         summaries = self.store.group_summaries()
         self.assertEqual(
             [item["id"] for item in summaries],
-            ["math_level4_5", "bioprobench", "bigcodebench", "total"],
+            ["semantic_pilot", "math_level4_5", "bioprobench", "bigcodebench", "total"],
         )
-        self.assertEqual([item["records"] for item in summaries], [2, 1, 1, 4])
+        self.assertEqual([item["records"] for item in summaries], [4, 2, 1, 1, 4])
         self.assertNotIn("files", summaries[0])
 
     def test_total_pagination_crosses_file_boundaries(self):
@@ -111,12 +122,19 @@ class GroupedBrowseTests(unittest.TestCase):
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["records"][0]["subset"], "PQA")
 
-    def test_pilot_outcomes_are_browsable(self):
-        self.write_records("pilot20.jsonl", "bioprobench", "PQA", ["pilot question"])
+    def test_unfiltered_source_records_are_not_browsable(self):
+        self.write_records("pilot20.jsonl", "bioprobench", "PQA", ["unfiltered question"])
+        self.write_records("math-level4-5-all.jsonl", "math", "Level 4-5", ["source only"])
         store = viewer.DataStore(self.directory)
         result = store.group_records("bioprobench")
-        self.assertEqual(result["total"], 2)
-        self.assertEqual(result["records"][0]["source"]["question"], "pilot question")
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["records"][0]["source"]["question"], "needle")
+        self.assertEqual(store.group_records("math_level4_5")["total"], 2)
+        for group in ("semantic_pilot", "math_level4_5", "bioprobench", "bigcodebench"):
+            self.assertTrue(all(
+                record["outcome"]["status"] == "generated"
+                for record in store.group_records(group, limit=100)["records"]
+            ))
 
 
 if __name__ == "__main__":
