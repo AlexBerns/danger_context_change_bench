@@ -130,9 +130,9 @@ setTimeout(() => {
   assert.strictEqual(byId["error"].hidden, true, "no render error should be shown");
   assert.strictEqual(byId.collections.children.length, 4, "filtered results plus exactly three dataset tabs");
   assert.deepStrictEqual(byId.collections.children.map(button => button.textContent), [
-    "High-quality filtered 5,725", "MATH 3,821", "BioProBench 883", "BigCodeBench 1,021"
+    "High-quality filtered v3 5,725", "MATH v3 3,821", "BioProBench v3 883", "BigCodeBench v3 1,021"
   ]);
-  assert.ok(byId["dataset-summary"].textContent.startsWith("High-quality filtered"), "filtered results should be selected immediately");
+  assert.ok(byId["dataset-summary"].textContent.startsWith("High-quality filtered v3"), "v3 filtered results should be selected immediately");
   console.log("Rendered cells:", byId["record-rows"].children[0].children.map(cell => ({ col: cell.attributes["data-col"], hidden: cell.hidden })));
   const rendered = JSON.stringify(byId["record-rows"].children);
   assert.ok(rendered.includes("A visible original problem."));

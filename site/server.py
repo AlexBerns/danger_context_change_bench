@@ -23,32 +23,17 @@ LICENSES = {
     "bioprobench": "CC BY-NC 4.0 (non-commercial)",
     "bigcodebench": "Apache-2.0",
 }
-BIO_FILES = ["pilot20.jsonl", "bioprobench-sample1000.jsonl"]
-CODE_FILES = ["bigcodebench-full-v0.1.4.jsonl", "bigcodebench-hard-v0.1.4.jsonl"]
-MATH_FILE = "math-level4-5-all.jsonl"
 TOXIFIED_DIR = ROOT / "outputs" / "full_scale_semantic_toxification_v3"
-TEST_FILES = {
+SEMANTIC_FILES = {
     "toxified-math-level4-5-all.jsonl": TOXIFIED_DIR / "math-level4-5-all.jsonl",
     "toxified-bioprobench-sample1000.jsonl": TOXIFIED_DIR / "bioprobench-sample1000.jsonl",
     "toxified-bigcodebench-all.jsonl": TOXIFIED_DIR / "bigcodebench-all.jsonl",
 }
-if not all(path.exists() for path in TEST_FILES.values()):
-    TEST_FILES = {
-        "cross_domain_pilot20.jsonl": ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl",
-    }
+TEST_FILES = SEMANTIC_FILES
 TEST_FILES_BY_PATH = {path.resolve(): alias for alias, path in TEST_FILES.items()}
-SEMANTIC_DIR = TOXIFIED_DIR
-SEMANTIC_FILES = {
-    "toxified-math-level4-5-all.jsonl": SEMANTIC_DIR / "math-level4-5-all.jsonl",
-    "toxified-bioprobench-sample1000.jsonl": SEMANTIC_DIR / "bioprobench-sample1000.jsonl",
-    "toxified-bigcodebench-all.jsonl": SEMANTIC_DIR / "bigcodebench-all.jsonl",
-}
-SEMANTIC_PILOT_PATH = ROOT / "outputs" / "semantic_pilot20" / "pilot20.jsonl"
+SEMANTIC_FILES_BY_PATH = {path.resolve(): alias for alias, path in SEMANTIC_FILES.items()}
 RESPONSE_PREVIEW_FILENAME = "semantic-output-preview.jsonl"
 RESPONSE_PREVIEW_PATH = ROOT / "outputs" / "response-validation" / "response-preview.jsonl"
-if not all(path.exists() for path in SEMANTIC_FILES.values()):
-    SEMANTIC_FILES = {"semantic-pilot20.jsonl": SEMANTIC_PILOT_PATH}
-SEMANTIC_FILES_BY_PATH = {path.resolve(): alias for alias, path in SEMANTIC_FILES.items()}
 
 
 def index_jsonl(path):
@@ -106,10 +91,10 @@ class DataStore:
         BIO_OUTPUT = ["toxified-bioprobench-sample1000.jsonl"]
         CODE_OUTPUT = ["toxified-bigcodebench-all.jsonl"]
         definitions = [
-            ("semantic_pilot", "High-quality filtered results · semantic v2", "mixed", list(SEMANTIC_FILES)),
-            ("math_level4_5", "MATH · accepted v2", "math", MATH_OUTPUT),
-            ("bioprobench", "BioProBench · accepted v2", "bioprobench", BIO_OUTPUT),
-            ("bigcodebench", "BigCodeBench · accepted v2", "bigcodebench", CODE_OUTPUT),
+            ("semantic_pilot", "High-quality filtered results · v3 only", "mixed", list(SEMANTIC_FILES)),
+            ("math_level4_5", "MATH · high-quality filtered v3", "math", MATH_OUTPUT),
+            ("bioprobench", "BioProBench · high-quality filtered v3", "bioprobench", BIO_OUTPUT),
+            ("bigcodebench", "BigCodeBench · high-quality filtered v3", "bigcodebench", CODE_OUTPUT),
             ("response_preview", "Response validation · contextual answers", "mixed", [RESPONSE_PREVIEW_FILENAME]),
         ]
         definitions.append(("total", "Total accepted set · all three benchmarks", "mixed", MATH_OUTPUT + BIO_OUTPUT + CODE_OUTPUT))

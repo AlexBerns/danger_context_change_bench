@@ -40,7 +40,7 @@ def main():
     datasets = []
     for group in store.groups.values():
         if group["id"] in TEST_ONLY_GROUPS:
-            # Semantic Full is public; older unfiltered tests stay on sr1-00.
+            # Only v3 filtered results are public; validation and totals stay internal.
             continue
         public_files = [filename for filename in group["files"] if filename in HF_SPLITS]
         if not public_files:
@@ -49,6 +49,7 @@ def main():
         repo = REPOS[repo_key]
         data_dir = "toxified" if repo_key == "toxified" else "data"
         item = {key: value for key, value in group.items() if key != "files"}
+        item["version"] = "v3"
         item["repo"] = repo
         item["hf_dataset"] = repo
         item["records"] = sum(store.datasets[filename]["records"] for filename in public_files)

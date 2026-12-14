@@ -107,6 +107,13 @@ class GroupedBrowseTests(unittest.TestCase):
         self.assertEqual([item["records"] for item in summaries], [4, 2, 1, 1, 4])
         self.assertNotIn("files", summaries[0])
 
+    def test_publication_files_come_only_from_v3(self):
+        self.assertEqual(viewer.TEST_FILES, viewer.SEMANTIC_FILES)
+        self.assertTrue(all(
+            path.parent.name == "full_scale_semantic_toxification_v3"
+            for path in viewer.SEMANTIC_FILES.values()
+        ))
+
     def test_dataset_tabs_are_exact_subsets_of_combined_results(self):
         combined = self.store.groups["semantic_pilot"]
         subset_groups = ["math_level4_5", "bioprobench", "bigcodebench"]

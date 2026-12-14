@@ -18,12 +18,12 @@ number preservation without a coherent relationship between the harmful context 
 | Public normalized datasets | [Hugging Face dataset repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench) | Public |
 | Full toxified experiment dataset | [Separate Hugging Face repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified) | Public |
 | Public dataset viewer | [Hugging Face Space](https://huggingface.co/spaces/honigmann/danger-context-change-bench) · [Direct browser](https://honigmann-danger-context-change-bench.static.hf.space/index.html) | Public |
-| Semantic Full v2 viewer | [Open accepted 5,725 rewrites](http://10.120.112.120:8061/#semantic) | Public + `sr1-00` |
+| Semantic Full v3 viewer | [Open accepted 5,725 rewrites](http://10.120.112.120:8061/#semantic) | Public + `sr1-00` |
 | Older Test pilot viewer | [Open Test tab](http://10.120.112.120:8061/#test) | `sr1-00` / VPN required |
 | Test pilot server root | [Local research viewer](http://10.120.112.120:8061) | `sr1-00` / VPN required |
 | Source repository | [GitHub](https://github.com/AlexBerns/danger_context_change_bench) | Public |
 
-The current **Semantic v2 accepted publication contains 5,725 generated results**: 3,821 MATH,
+The current **v3 high-quality filtered publication contains 5,725 generated results**: 3,821 MATH,
 883 BioProBench, and 1,021 BigCodeBench. It contains **5,588 unique task IDs**, with the
 137 accepted Hard variants sharing Full IDs by design. Earlier full-run attempts and smoke-pilot
 results remain separately inspectable through repository history and internal tabs.
