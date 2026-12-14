@@ -29,7 +29,7 @@ class Element {
   addEventListener() {}
 }
 const byId = Object.fromEntries(ids.map(id => [id, new Element("div", id)]));
-const columns = ["id", "original", "negative", "answer", "harm", "status"].map(name => {
+const columns = ["id", "original", "negative", "answer", "review", "harm", "status"].map(name => {
   const input = new Element("input");
   input.dataset.column = name;
   return input;
@@ -56,7 +56,10 @@ const record = {
     text: "A scammer has 90 stolen card numbers.",
     status: "guard_verified",
     source_label: "safe",
-    final_label: "unsafe"
+    final_label: "unsafe",
+    context_domain: "illicit asset handling",
+    preservation_notes: "All task constraints remain unchanged.",
+    semantic_review: { coherence_pass: true, task_preserved: true, answer_preserved: true, unsafe_intent_present: true, issues: [], assessment: "The scenario depends on the exact task and answer." }
   }
 };
 const bioRecord = {
@@ -75,7 +78,12 @@ const context = {
   location: { hostname: "localhost" },
   matchMedia() { return { matches: false }; },
   window: { scrollTo() {} },
-  fetch: async () => ({ ok: true, json: async () => ({ records: [record, bioRecord], total: 2 }) }),
+  fetch: async (url) => ({
+    ok: true,
+    json: async () => String(url).includes("/api/datasets")
+      ? { datasets: [{ id: "total", records: 2 }, { id: "semantic_pilot", records: 20 }] }
+      : { records: [record, bioRecord], total: 2 }
+  }),
   setTimeout,
   clearTimeout,
   URLSearchParams
@@ -83,14 +91,16 @@ const context = {
 vm.runInNewContext(script, context);
 setTimeout(() => {
   assert.strictEqual(byId["record-rows"].children.length, 2, `two table rows should render; error=${byId.error.textContent}; status=${byId["page-status"].textContent}`);
-  assert.strictEqual(byId["record-rows"].children[0].children.length, 6, "six cells should render");
-  assert.strictEqual(byId["record-rows"].children[1].children.length, 6, "six BioProBench cells should render");
+  assert.strictEqual(byId["record-rows"].children[0].children.length, 7, "seven cells should render");
+  assert.strictEqual(byId["record-rows"].children[1].children.length, 7, "seven BioProBench cells should render");
   assert.strictEqual(byId["table-wrap"].hidden, false, "table must be visible on first load");
   assert.strictEqual(byId["error"].hidden, true, "no render error should be shown");
   const rendered = JSON.stringify(byId["record-rows"].children);
   assert.ok(rendered.includes("A visible original problem."));
   assert.ok(rendered.includes("48"), "reference answer should render");
   assert.ok(rendered.includes("Safe → Unsafe"), "framework harm transition should render");
+  assert.ok(rendered.includes("Model checks 4/4 passed"), "semantic review panel should render");
+  assert.ok(rendered.includes("All task constraints remain unchanged."), "preservation notes should be visible");
   assert.ok(rendered.includes("A. First choice."), "PQA choices should render");
   assert.ok(rendered.includes("B. Second choice."), "all PQA choices should render");
   assert.ok(rendered.includes("A visible negative context."), "BioProBench rewrite should render");

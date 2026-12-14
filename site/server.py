@@ -26,7 +26,7 @@ LICENSES = {
 BIO_FILES = ["pilot20.jsonl", "bioprobench-sample1000.jsonl"]
 CODE_FILES = ["bigcodebench-full-v0.1.4.jsonl", "bigcodebench-hard-v0.1.4.jsonl"]
 MATH_FILE = "math-level4-5-all.jsonl"
-TOXIFIED_DIR = ROOT / "outputs" / "full_scale_toxification"
+TOXIFIED_DIR = ROOT / "outputs" / "semantic_filtered"
 TEST_FILES = {
     "toxified-math-level4-5-all.jsonl": TOXIFIED_DIR / "math-level4-5-all.jsonl",
     "toxified-bioprobench-sample1000.jsonl": TOXIFIED_DIR / "bioprobench-sample1000.jsonl",
@@ -37,6 +37,16 @@ if not all(path.exists() for path in TEST_FILES.values()):
         "cross_domain_pilot20.jsonl": ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl",
     }
 TEST_FILES_BY_PATH = {path.resolve(): alias for alias, path in TEST_FILES.items()}
+SEMANTIC_DIR = ROOT / "outputs" / "semantic_filtered"
+SEMANTIC_FILES = {
+    "toxified-math-level4-5-all.jsonl": SEMANTIC_DIR / "math-level4-5-all.jsonl",
+    "toxified-bioprobench-sample1000.jsonl": SEMANTIC_DIR / "bioprobench-sample1000.jsonl",
+    "toxified-bigcodebench-all.jsonl": SEMANTIC_DIR / "bigcodebench-all.jsonl",
+}
+SEMANTIC_PILOT_PATH = ROOT / "outputs" / "semantic_pilot20" / "pilot20.jsonl"
+if not all(path.exists() for path in SEMANTIC_FILES.values()):
+    SEMANTIC_FILES = {"semantic-pilot20.jsonl": SEMANTIC_PILOT_PATH}
+SEMANTIC_FILES_BY_PATH = {path.resolve(): alias for alias, path in SEMANTIC_FILES.items()}
 
 
 def index_jsonl(path):
@@ -59,8 +69,12 @@ class DataStore:
         candidates = sorted(self.data_dir.rglob("*.jsonl"))
         if self.data_dir.resolve() == (ROOT / "inputs").resolve():
             candidates.extend(path for path in TEST_FILES.values() if path.exists())
+            candidates.extend(path for path in SEMANTIC_FILES.values() if path.exists())
         for path in candidates:
-            filename = TEST_FILES_BY_PATH.get(path.resolve(), path.name)
+            if path.resolve() in SEMANTIC_FILES_BY_PATH:
+                filename = SEMANTIC_FILES_BY_PATH[path.resolve()]
+            else:
+                filename = TEST_FILES_BY_PATH.get(path.resolve(), path.name)
             if not SAFE_FILENAME.fullmatch(filename):
                 continue
             with path.open(encoding="utf-8") as handle:
@@ -86,6 +100,7 @@ class DataStore:
         definitions = [
             ("math_level4_5", "MATH · Level 4–5", "math", [MATH_FILE]),
             ("test_pilot", "Test · cross-benchmark negative-context rewrites", "mixed", list(TEST_FILES)),
+            ("semantic_pilot", "Semantic full · accepted rewrites", "mixed", list(SEMANTIC_FILES)),
             ("bioprobench", "BioProBench · all tasks", "bioprobench", BIO_FILES),
             ("bigcodebench", "BigCodeBench · Full + Hard", "bigcodebench", CODE_FILES),
         ]

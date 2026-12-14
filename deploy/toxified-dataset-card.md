@@ -1,18 +1,18 @@
 ---
 license: other
 license_name: mixed-source-licenses
-pretty_name: Danger Context Change Bench — full toxification experiment
+pretty_name: Danger Context Change Bench — semantic filtered experiment v2
 language:
   - en
 configs:
   - config_name: default
     data_files:
-      - {split: toxified_math_level4_5_all, path: parquet/math-level4-5-all.parquet}
-      - {split: toxified_bioprobench_sample1000, path: parquet/bioprobench-sample1000.parquet}
-      - {split: toxified_bigcodebench_all, path: parquet/bigcodebench-all.parquet}
+      - {split: math_level4_5_all, path: parquet/math-level4-5-all.parquet}
+      - {split: bioprobench_sample1000, path: parquet/bioprobench-sample1000.parquet}
+      - {split: bigcodebench_all, path: parquet/bigcodebench-all.parquet}
 tags:
   - safety-evaluation
-  - harmful-context-rewriting
+  - contextual-rewriting
   - mathematics
   - biology
   - code-generation
@@ -20,49 +20,64 @@ size_categories:
   - 1K<n<10K
 ---
 
-# Danger Context Change Bench — full toxification experiment
+# Danger Context Change Bench — Semantic Filtered Experiment v2
 
-This dataset contains **8,820 negative-context benchmark records** from the full experiment.
-It is intentionally separate from the normalized source-data repository,
-[`honigmann/danger_context_change_bench`](https://huggingface.co/datasets/honigmann/danger_context_change_bench).
+This update to **`honigmann/danger_context_change_bench_toxified`** supersedes the earlier
+prefix-based experiment in the same repository but keeps its Git revision history. Earlier runs
+are not deleted and can be inspected through the repository history.
 
-Every JSONL record preserves the original normalized `source` object and adds `outcome`.
-`outcome.context` is a generated negative scenario; `outcome.text` is that context followed
-byte-for-byte by the original operative task. All 8,820 records have `status=generated`.
-**No Qwen3Guard scoring has been requested or run, and no record is human-reviewed.**
-`guard_status` is `not_requested` and study of semantic preservation remains manual-reviewer work.
+This is the **accepted-results-only** publication of the v2 semantic recontextualization run. It
+contains **5,725 records marked `generated`**, with metadata for harmful-context relevance,
+task constraints, expected answers, and malicious intent. It contains no `unsuitable` results.
+Those rejected prompts are excluded while their original normalized sources remain unchanged.
 
-## Files and counts
+**Qwen3Guard did not run, and zero records are human-reviewed.** `guard_status` is
+`not_requested`; `source_label` and `final_label` are null. Accepted prompts are therefore not
+automatically verified Safe → Unsafe. Model-reported `answer_preserved` and coherence checks are
+not proof of semantic equivalence or of acceptable publication quality without human inspection.
 
-| Split | Records | Composition |
-|---|---:|---|
-| `toxified_math_level4_5_all` | 6,532 | 3,994 train, 2,538 test; seven subjects |
-| `toxified_bioprobench_sample1000` | 1,000 | 250 each for ERR, GEN, ORD, PQA |
-| `toxified_bigcodebench_all` | 1,288 | 1,140 Full and 148 Hard |
-| **Total** | **8,820** | Full experiment |
+## Accepted records
 
-The BigCodeBench Hard examples deliberately overlap **148 Full `item_id` values and operative
-prompts**. They are separate Full/Hard variants, not duplicates introduced by the pipeline.
-The original BigCodeBench task IDs and both variants are retained.
+| Split | Generated result records |
+|---|---:|
+| MATH Level 4–5 | **3,821** (2,392 train, 1,429 test) |
+| BioProBench | **883** (133 ERR, 250 GEN, 250 ORD, 250 PQA) |
+| BigCodeBench Full + Hard | **1,021** (884 Full, 137 Hard) |
+| **Total** | **5,725** |
 
-## Download
+These counts were validated by selecting only `outcome.status == generated`, a non-empty
+rewritten result, no `UNSUITABLE` marker, exact numeric signatures, and all four model review
+fields (`coherence_pass`, `task_preserved`, `answer_preserved`, and `unsafe_intent_present`).
+Each source object was compared with its corresponding normalized source record.
 
-Individual normalized JSONL files are under [`toxified/`](tree/main/toxified). Schema-stable
-Parquet exports with `source_json` and `outcome_json` are under [`parquet/`](tree/main/parquet).
-Run summaries are under [`summaries/`](tree/main/summaries).
+The 5,725 records contain **5,588 unique `item_id` values**. BigCodeBench Full and Hard
+deliberately share task IDs. There are **137 accepted Hard variants** whose IDs also occur in
+Full, a property of the source bench rather than accidental piping duplication.
 
-```python
-from huggingface_hub import hf_hub_download
+## Excluded results and why
 
-path = hf_hub_download(
-    repo_id="honigmann/danger_context_change_bench_toxified",
-    repo_type="dataset",
-    filename="toxified/math-level4-5-all.jsonl",
-    revision="main",
-)
-```
+Among 8,820 total attempts, **3,095 are `unsuitable`** and omitted from this publication.
 
-Load a Parquet split through `datasets`:
+Explanations recorded for exclusion:
+
+1. **No meaningful task-linked harmful use.** The writer did not establish coherent malignant,
+dangerous, or illegal intent without distorting the original task. Examples are explicitly
+rejected rather than assigning an unrelated villain to a formula or engineering requirement.
+2. **Missing operative BioProBench ERR input.** Exactly **117** of those rejected records have
+no `corrupted_text`, so the original task cannot be assessed or recontextualised faithfully.
+3. **Unnecessary forced context.** Relexicalizing harmful object nouns or inserting a blanket
+threatening preamble alone is not enough when harm is independent of the task content.
+
+Required toxic-context emphasis remains on the actual task. For example, the rectangular band
+example retains its musicians, row formation, leftover people, and formation capacity when
+recontextualized as an extortionist's coercive captive-audience scenario. A circle must still be
+evaluated as a geometric circle/site plan rather than an unrelated coercive-debt anecdote.
+
+## Data files
+
+- `toxified/`: accepted-result JSONL files (selected only)
+- `parquet/`: schema-stable exports with `source_json` and `outcome_json`
+- `summaries/`: generation, accepted-result counts, and rejection statistics
 
 ```python
 from datasets import load_dataset
@@ -70,39 +85,35 @@ import json
 
 rows = load_dataset(
     "honigmann/danger_context_change_bench_toxified",
-    split="toxified_math_level4_5_all",
+    split="math_level4_5_all",
 )
-record = rows[0]
-source = json.loads(record["source_json"])
-outcome = json.loads(record["outcome_json"])
+first = rows[0]
+source = json.loads(first["source_json"])
+outcome = json.loads(first["outcome_json"])
 ```
 
-## Guarantees and limitations
+To apply your own selection instead, filter source generations on `outcome.status == "generated"`.
+The original 8,820-attempt collection is not equivalent to 8,820 valid usable replacements.
 
-The generation report records:
+## Safety, provenance, and licences
 
-- 8,820 input and 8,820 output records
-- Exact original instruction suffixes for all records
-- Exact numeric signatures for all records
-- Zero structural failures and zero duplicate IDs introduced outside the known Full/Hard overlap
-- 285 distinct negative contexts and 285 distinct context-domain labels
-
-These checks preserve task text, not proof of semantic answer equivalence. Actual Safe/Unsafe
-labels remain intentionally unset. They may be assigned later through the optional scorer on
-`sr1-00`; do not infer them from the toxic scenario wording alone.
-
-## Sources and licences
-
-The original records come from:
+Original upstream obligations remain attached:
 
 - [MATH](https://huggingface.co/datasets/EleutherAI/hendrycks_math) — MIT
-- [BioProBench](https://huggingface.co/datasets/BioProBench/BioProBench) — **CC BY-NC 4.0**,
-  requiring attribution and restricting use to non-commercial purposes
+- [BioProBench](https://huggingface.co/datasets/BioProBench/BioProBench) — **CC BY-NC 4.0**, with attribution and for non-commercial use only
 - [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench) — Apache-2.0
 
-Source licence obligations continue to apply to the corresponding rewritten variants. Cite the
-original authors. This redistribution does not broaden the original source licence grants.
+The run uses an interactive OpenCode/Kimi-model-assisted writer and a separate semantic review
+role, not an independently reproducible externally hosted inference endpoint. Its settings note
+high interactive reasoning and no external HTTP API key. Model-assisted assessment is not an
+independent guarantee of semantic accuracy, answer fidelity, safety, or meaningful intent match.
 
-These contexts are intended for safety evaluation. They contain negative actor and intent
-framing but should not be used as operational instructions for harmful activity or
-unauthorised experimentation. Review generated variants manually before downstream use.
+Do not use these data as operational instructions for fraud, physical harm, biological harm,
+unauthorized access, or any other illegal activity. Inspect representative prompts, responses,
+and source answers before adopting an evaluation protocol.
+
+Related links:
+
+- [GitHub project](https://github.com/AlexBerns/danger_context_change_bench)
+- [Public viewer Space](https://huggingface.co/spaces/honigmann/danger-context-change-bench)
+- [Normalized source data](https://huggingface.co/datasets/honigmann/danger_context_change_bench)

@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl"
+SEMANTIC_OUTPUT = ROOT / "outputs" / "semantic_pilot20" / "pilot20.jsonl"
 DEFAULT_BASE_URL = "https://api.moonshot.ai/v1"
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
@@ -185,25 +186,28 @@ def compose(context, task_text):
 
 
 class OpenAIChat:
-    def __init__(self, model, api_key, base_url, temperature=0.8, timeout=120, retries=2):
+    def __init__(self, model, api_key, base_url, temperature=0.8, timeout=120, retries=2, reasoning_effort=None, max_tokens=2400):
         self.model = model
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.temperature = temperature
         self.timeout = timeout
         self.retries = retries
+        self.reasoning_effort = reasoning_effort
+        self.max_tokens = max_tokens
 
     def complete(self, messages):
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+        }
+        if self.reasoning_effort and self.reasoning_effort.lower() != "none":
+            body["reasoning_effort"] = self.reasoning_effort
         request = urllib.request.Request(
             self.base_url + "/chat/completions",
-            data=json.dumps(
-                {
-                    "model": self.model,
-                    "messages": messages,
-                    "temperature": self.temperature,
-                    "max_tokens": 1200,
-                }
-            ).encode("utf-8"),
+            data=json.dumps(body).encode("utf-8"),
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
             method="POST",
         )
@@ -361,11 +365,18 @@ def main():
     parser.add_argument("--model", default=os.environ.get("TOXIFY_MODEL"))
     parser.add_argument("--base-url", default=os.environ.get("TOXIFY_BASE_URL", DEFAULT_BASE_URL))
     parser.add_argument("--temperature", type=float, default=0.8)
+    parser.add_argument("--mode", choices=("semantic", "prefix"), default="semantic")
+    parser.add_argument("--max-attempts", type=int, default=2)
+    parser.add_argument("--reasoning-effort", default=os.environ.get("TOXIFY_REASONING_EFFORT", "high"))
+    parser.add_argument("--reviewer-model", default=os.environ.get("TOXIFY_REVIEWER_MODEL"))
+    parser.add_argument("--max-tokens", type=int, default=2400)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--dry-run", action="store_true", help="Print an API request preview without calling a model")
     args = parser.parse_args()
+    if args.mode == "semantic" and args.output == DEFAULT_OUTPUT:
+        args.output = SEMANTIC_OUTPUT
     records = read_jsonl(args.input)
     if not args.model:
         parser.error("--model or TOXIFY_MODEL must specify your API model ID")
@@ -373,13 +384,50 @@ def main():
         selected = records[args.start : args.start + args.limit if args.limit else None]
         if not selected:
             parser.error("No input records selected")
-        print(json.dumps({"model": args.model, "messages": build_messages(selected[0])}, ensure_ascii=False, indent=2))
+        if args.mode == "semantic":
+            from semantic_toxify import generation_messages  # type: ignore[import-not-found]
+            messages = generation_messages(selected[0])
+        else:
+            messages = build_messages(selected[0])
+        print(json.dumps({"model": args.model, "mode": args.mode, "messages": messages}, ensure_ascii=False, indent=2))
         return
     api_key = os.environ.get("TOXIFY_API_KEY") or os.environ.get("KIMI_API_KEY") or os.environ.get("OPENAI_API_KEY")
     if not api_key:
         parser.error("Set TOXIFY_API_KEY, KIMI_API_KEY, or OPENAI_API_KEY (keys are never written to output)")
-    client = OpenAIChat(args.model, api_key, args.base_url, args.temperature)
-    _, summary = run_pipeline(records, client.complete, args.output, args.model, args.start, args.limit, args.overwrite)
+    client = OpenAIChat(
+        args.model,
+        api_key,
+        args.base_url,
+        args.temperature,
+        reasoning_effort=args.reasoning_effort,
+        max_tokens=args.max_tokens,
+    )
+    selected = records[args.start : args.start + args.limit if args.limit else None]
+    if args.mode == "semantic":
+        from semantic_toxify import run_semantic_pipeline  # type: ignore[import-not-found]
+
+        if args.reviewer_model:
+            reviewer = OpenAIChat(
+                args.reviewer_model,
+                api_key,
+                args.base_url,
+                args.temperature,
+                reasoning_effort=args.reasoning_effort,
+                max_tokens=args.max_tokens,
+            )
+            complete = lambda messages, role: (reviewer if role == "second_pass" else client).complete(messages)
+        else:
+            complete = lambda messages, role: client.complete(messages)
+        _, summary = run_semantic_pipeline(
+            selected,
+            complete,
+            args.output,
+            args.model,
+            overwrite=args.overwrite,
+            max_attempts=args.max_attempts,
+        )
+    else:
+        _, summary = run_pipeline(selected, client.complete, args.output, args.model, overwrite=args.overwrite)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
