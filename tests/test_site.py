@@ -107,6 +107,20 @@ class GroupedBrowseTests(unittest.TestCase):
         self.assertEqual([item["records"] for item in summaries], [4, 2, 1, 1, 4])
         self.assertNotIn("files", summaries[0])
 
+    def test_dataset_tabs_are_exact_subsets_of_combined_results(self):
+        combined = self.store.groups["semantic_pilot"]
+        subset_groups = ["math_level4_5", "bioprobench", "bigcodebench"]
+        subset_files = [
+            filename
+            for group in subset_groups
+            for filename in self.store.groups[group]["files"]
+        ]
+        self.assertEqual(subset_files, combined["files"])
+        self.assertEqual(
+            sum(self.store.groups[group]["records"] for group in subset_groups),
+            combined["records"],
+        )
+
     def test_total_pagination_crosses_file_boundaries(self):
         result = self.store.group_records("total", offset=1, limit=2)
         self.assertEqual(result["total"], 4)

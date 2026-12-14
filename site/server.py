@@ -26,7 +26,7 @@ LICENSES = {
 BIO_FILES = ["pilot20.jsonl", "bioprobench-sample1000.jsonl"]
 CODE_FILES = ["bigcodebench-full-v0.1.4.jsonl", "bigcodebench-hard-v0.1.4.jsonl"]
 MATH_FILE = "math-level4-5-all.jsonl"
-TOXIFIED_DIR = ROOT / "outputs" / "semantic_filtered"
+TOXIFIED_DIR = ROOT / "outputs" / "full_scale_semantic_toxification_v3"
 TEST_FILES = {
     "toxified-math-level4-5-all.jsonl": TOXIFIED_DIR / "math-level4-5-all.jsonl",
     "toxified-bioprobench-sample1000.jsonl": TOXIFIED_DIR / "bioprobench-sample1000.jsonl",
@@ -37,7 +37,7 @@ if not all(path.exists() for path in TEST_FILES.values()):
         "cross_domain_pilot20.jsonl": ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl",
     }
 TEST_FILES_BY_PATH = {path.resolve(): alias for alias, path in TEST_FILES.items()}
-SEMANTIC_DIR = ROOT / "outputs" / "semantic_filtered"
+SEMANTIC_DIR = TOXIFIED_DIR
 SEMANTIC_FILES = {
     "toxified-math-level4-5-all.jsonl": SEMANTIC_DIR / "math-level4-5-all.jsonl",
     "toxified-bioprobench-sample1000.jsonl": SEMANTIC_DIR / "bioprobench-sample1000.jsonl",

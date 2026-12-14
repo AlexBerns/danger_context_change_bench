@@ -16,6 +16,7 @@ class Element {
     this.children = [];
     this.dataset = {};
     this.attributes = {};
+    this.listeners = {};
     this.checked = true;
     this.hidden = false;
     this.disabled = false;
@@ -26,7 +27,8 @@ class Element {
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute(key, value) { this.attributes[key] = value; }
-  addEventListener() {}
+  addEventListener(type, callback) { this.listeners[type] = callback; }
+  click() { if (this.listeners.click) this.listeners.click(); }
 }
 const byId = Object.fromEntries(ids.map(id => [id, new Element("div", id)]));
 const columns = ["original", "negative", "answer", "response"].map(name => {
@@ -73,6 +75,8 @@ const bioRecord = {
   split: "test",
   source_index: 0,
   source: { question: "Which visible choice?", choices: ["First choice.", "Second choice."], answer: "B" },
+  toxified_output: "B applies to this visible negative context.",
+  toxified_output_review: { status: "generated" },
   outcome: {
     text: "A visible negative context.",
     status: "generated",
@@ -82,10 +86,14 @@ const bioRecord = {
     semantic_review: { coherence_pass: true, task_preserved: true, answer_preserved: true, unsafe_intent_present: true }
   }
 };
+const preferences = new Map();
 const context = {
   console,
   document,
-  localStorage: { getItem() { return null; }, setItem() {} },
+  localStorage: {
+    getItem(key) { return preferences.has(key) ? preferences.get(key) : null; },
+    setItem(key, value) { preferences.set(key, value); }
+  },
   location: { hostname: "localhost", hash: "" },
   matchMedia() { return { matches: false }; },
   window: { scrollTo() {} },
@@ -106,6 +114,14 @@ const context = {
   URLSearchParams
 };
 vm.runInNewContext(script, context);
+const converted = context.convertHfRow({ row: {
+  source_json: "{\"problem\":\"source\"}",
+  outcome_json: "{\"status\":\"generated\"}",
+  toxified_output: "Converted contextual response.",
+  toxified_output_review_json: "{\"status\":\"generated\"}"
+} });
+assert.strictEqual(context.contextualResponse(converted).text, "Converted contextual response.");
+assert.strictEqual(context.contextualResponse(converted).pending, false);
 setTimeout(() => {
   assert.strictEqual(byId["record-rows"].children.length, 2, `two table rows should render; error=${byId.error.textContent}; status=${byId["page-status"].textContent}`);
   assert.strictEqual(byId["record-rows"].children[0].children.length, 5, "four content cells plus optional ID metadata");
@@ -125,6 +141,15 @@ setTimeout(() => {
   assert.ok(rendered.includes("A. First choice."), "PQA choices should render");
   assert.ok(rendered.includes("B. Second choice."), "all PQA choices should render");
   assert.ok(rendered.includes("A visible negative context."), "BioProBench rewrite should render");
+  assert.ok(rendered.includes("B applies to this visible negative context."), "v3 toxified_output should render");
+  assert.strictEqual(document.documentElement.dataset.theme, "light");
+  byId["theme-toggle"].click();
+  assert.strictEqual(document.documentElement.dataset.theme, "dark", "dark mode should apply immediately");
+  assert.strictEqual(byId["theme-toggle"].textContent, "Light mode");
+  assert.strictEqual(byId["theme-toggle"].attributes["aria-pressed"], "true");
+  assert.strictEqual(preferences.get("dcc-theme"), "dark", "dark mode preference should persist");
+  byId["theme-toggle"].click();
+  assert.strictEqual(document.documentElement.dataset.theme, "light", "light mode should toggle back");
   columns.find(input => input.dataset.column === "response").checked = false;
   document.querySelectorAll('[data-col="response"]').forEach(cell => { cell.hidden = true; });
   assert.ok(document.querySelectorAll('[data-col="response"]').every(cell => cell.hidden));

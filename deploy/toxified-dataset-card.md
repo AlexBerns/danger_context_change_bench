@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: mixed-source-licenses
-pretty_name: Danger Context Change Bench — semantic filtered experiment v2
+pretty_name: Danger Context Change Bench — semantic filtered experiment v3
 language:
   - en
 configs:
@@ -20,15 +20,17 @@ size_categories:
   - 1K<n<10K
 ---
 
-# Danger Context Change Bench — Semantic Filtered Experiment v2
+# Danger Context Change Bench — Semantic Filtered Experiment v3
 
 This update to **`honigmann/danger_context_change_bench_toxified`** supersedes the earlier
 prefix-based experiment in the same repository but keeps its Git revision history. Earlier runs
 are not deleted and can be inspected through the repository history.
 
-This is the **accepted-results-only** publication of the v2 semantic recontextualization run. It
-contains **5,725 records marked `generated`**, with metadata for harmful-context relevance,
-task constraints, expected answers, and malicious intent. It contains no `unsuitable` results.
+This is the **accepted-results-only** publication of the v2 semantic recontextualization run with
+v3 context-matched outputs. It contains **5,725 records marked `generated`**, with metadata for
+harmful-context relevance, task constraints, expected answers, and malicious intent. Every record
+includes non-empty `toxified_output` and `toxified_output_review` fields. It contains no
+`unsuitable` results.
 Those rejected prompts are excluded while their original normalized sources remain unchanged.
 
 **Qwen3Guard did not run, and zero records are human-reviewed.** `guard_status` is
@@ -75,9 +77,9 @@ evaluated as a geometric circle/site plan rather than an unrelated coercive-debt
 
 ## Data files
 
-- `toxified/`: accepted-result JSONL files (selected only)
-- `parquet/`: schema-stable exports with `source_json` and `outcome_json`
-- `summaries/`: generation, accepted-result counts, and rejection statistics
+- `toxified/`: accepted-result JSONL files with contextual outputs (selected only)
+- `parquet/`: schema-stable exports with `source_json`, `outcome_json`, `toxified_output`, and `toxified_output_review_json`
+- `summaries/`: generation, contextual-output, accepted-result counts, and rejection statistics
 
 ```python
 from datasets import load_dataset
@@ -90,6 +92,8 @@ rows = load_dataset(
 first = rows[0]
 source = json.loads(first["source_json"])
 outcome = json.loads(first["outcome_json"])
+toxified_output = first["toxified_output"]
+output_review = json.loads(first["toxified_output_review_json"])
 ```
 
 To apply your own selection instead, filter source generations on `outcome.status == "generated"`.

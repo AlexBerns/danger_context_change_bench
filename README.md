@@ -34,7 +34,9 @@ the 5,725 high-quality filtered results, with three additional tabs for the acce
 BioProBench, and BigCodeBench subsets. Every tab excludes unfiltered source-only records and
 unsuitable examples (3,095 total), including 117 BioProBench ERR records lacking
 `corrupted_text`. Other rejects involve no meaningful harmful point of use or a forced unrelated
-narrative. Qwen3Guard and independent human review have not run.
+narrative. All 5,725 accepted records now also include the v3 `toxified_output` and
+`toxified_output_review` fields, which are preserved in both JSONL and Parquet publications.
+Qwen3Guard and independent human review have not run.
 
 
 ## Browsed source subsets

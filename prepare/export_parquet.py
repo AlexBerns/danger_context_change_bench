@@ -22,6 +22,8 @@ SCHEMA = pa.schema(
         ("source_index", pa.int64()),
         ("source_json", pa.string()),
         ("outcome_json", pa.string()),
+        ("toxified_output", pa.string()),
+        ("toxified_output_review_json", pa.string()),
     ]
 )
 
@@ -35,6 +37,10 @@ def batch_records(handle):
         record["source_json"] = json.dumps(source, ensure_ascii=False)
         record["outcome_json"] = (
             json.dumps(outcome, ensure_ascii=False) if outcome is not None else None
+        )
+        output_review = record.pop("toxified_output_review", None)
+        record["toxified_output_review_json"] = (
+            json.dumps(output_review, ensure_ascii=False) if output_review is not None else None
         )
         batch.append(record)
         if len(batch) == 1000:

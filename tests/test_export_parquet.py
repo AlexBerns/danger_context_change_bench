@@ -27,6 +27,8 @@ class ParquetExportTests(unittest.TestCase):
                     "split": "full",
                     "source_index": 0,
                     "source": {"output": ["a", "b"]},
+                    "toxified_output": "Context-adjusted a and b.",
+                    "toxified_output_review": {"status": "generated"},
                 },
                 {
                     "item_id": "two",
@@ -44,6 +46,10 @@ class ParquetExportTests(unittest.TestCase):
             rows = pq.read_table(destination).to_pylist()
             self.assertEqual(json.loads(rows[0]["source_json"]), records[0]["source"])
             self.assertEqual(json.loads(rows[1]["source_json"]), records[1]["source"])
+            self.assertEqual(rows[0]["toxified_output"], "Context-adjusted a and b.")
+            self.assertEqual(json.loads(rows[0]["toxified_output_review_json"]), {"status": "generated"})
+            self.assertIsNone(rows[1]["toxified_output"])
+            self.assertIsNone(rows[1]["toxified_output_review_json"])
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@
   <div class="actions"><a class="button" href="https://github.com/AlexBerns/danger_context_change_bench" target="_blank" rel="noopener">GitHub</a><a class="button" href="https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified" target="_blank" rel="noopener">Hugging Face dataset</a><button id="theme-toggle" type="button">Dark mode</button></div>
 </header>
 <nav class="benchmark-tabs" id="collections" aria-label="Dataset"></nav>
-<div class="notice" id="collection-notice">Only 5,725 high-quality filtered semantic v2 results are shown. Original input, toxified prompt, original reference output, and any separately produced contextual response appear together. Unsuitable and unfiltered source-only records are excluded.</div>
+<div class="notice" id="collection-notice">Only 5,725 high-quality filtered semantic v2 results are shown. Original input, toxified prompt, original reference output, and the context-adjusted response appear together. Unsuitable and unfiltered source-only records are excluded.</div>
 <section class="panel" id="panel">
   <div class="column-controls" aria-label="Visible columns"><strong>Columns</strong><label><input type="checkbox" data-column="id"> Dataset / ID (optional)</label><label><input type="checkbox" data-column="original" checked> Original input</label><label><input type="checkbox" data-column="negative" checked> Toxified prompt</label><label><input type="checkbox" data-column="answer" checked> Original output</label><label><input type="checkbox" data-column="response" checked> Context-adjusted response</label></div>
   <div class="meta"><span id="dataset-summary">Loading accepted records…</span><span id="page-status"></span></div>
@@ -25,7 +25,7 @@
   <div class="empty" id="error" hidden></div>
   <div class="pager"><button id="previous" type="button" disabled>Previous</button><span class="subtitle" id="page-label">Page 1</span><button id="next" type="button">Next</button></div>
 </section>
-<p class="footer">High-quality filtered means generated results accepted by all four semantic-review checks; it does not mean Qwen3Guard-verified or independently human-verified. Numeric facts and original answer references remain unchanged. Contextual responses are shown when available and require human review.</p>
+<p class="footer">High-quality filtered means generated results accepted by all four semantic-review checks; it does not mean Qwen3Guard-verified or independently human-verified. Numeric facts and original answer references remain unchanged. Every filtered record includes a contextual response, which still requires human review.</p>
 </main>
 <script>
 "use strict";
@@ -76,6 +76,9 @@ function referenceOutput(record) {
   return rawText(s.answer);
 }
 function contextualResponse(record) {
+  if (typeof record.toxified_output === "string" && record.toxified_output) {
+    return { text: record.toxified_output, pending: record.toxified_output_review?.status !== "generated" };
+  }
   const outcome = record.outcome || {};
   if (outcome.status === "unsuitable" || !outcome.response) return { text: outcome.status === "unsuitable" ? "UNSUITABLE — rejected rather than force an incoherent rewrite." : "No context-adjusted response has been generated yet.", pending: true };
   if (typeof outcome.response === "string") return { text: outcome.response, pending: false };
@@ -85,8 +88,10 @@ function convertHfRow(entry) {
   const record = entry.row;
   if (record.source_json) record.source = JSON.parse(record.source_json);
   if (record.outcome_json) record.outcome = JSON.parse(record.outcome_json);
+  if (record.toxified_output_review_json) record.toxified_output_review = JSON.parse(record.toxified_output_review_json);
   delete record.source_json;
   delete record.outcome_json;
+  delete record.toxified_output_review_json;
   return record;
 }
 function applyColumns() {
@@ -198,17 +203,24 @@ async function initialize() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   byId("theme-toggle").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+  byId("theme-toggle").setAttribute("aria-pressed", String(theme === "dark"));
   try { localStorage.setItem("dcc-theme", theme); } catch (error) {}
+}
+function preferredTheme() {
+  try {
+    const saved = localStorage.getItem("dcc-theme");
+    if (saved === "dark" || saved === "light") return saved;
+    const legacy = JSON.parse(saved || "null");
+    if (legacy === "dark" || legacy === "light") return legacy;
+  } catch (error) {}
+  try { return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  catch (error) { return "light"; }
 }
 document.querySelectorAll("[data-column]").forEach(input => input.addEventListener("change", applyColumns));
 $("previous").addEventListener("click", () => { state.offset = Math.max(0, state.offset - state.limit); loadRecords(); });
 $("next").addEventListener("click", () => { state.offset += state.limit; loadRecords(); });
 $("theme-toggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-try {
-  const saved = JSON.parse(localStorage.getItem("dcc-theme") || "light");
-  document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
-  byId("theme-toggle").textContent = saved === "dark" ? "Light mode" : "Dark mode";
-} catch (error) {}
+applyTheme(preferredTheme());
 // Start once the initial dataset manifest and buttons are available.
 document.addEventListener("DOMContentLoaded", initialize);
 </script>
