@@ -24,14 +24,21 @@ def main():
     store = server["DataStore"](ROOT / "inputs")
     datasets = []
     for group in store.groups.values():
+        if group["id"] == "test_pilot":
+            # Test rewrites are local research outputs, not public HF split material.
+            continue
+        public_files = [filename for filename in group["files"] if filename in HF_SPLITS]
+        if not public_files:
+            continue
         item = {key: value for key, value in group.items() if key != "files"}
+        item["records"] = sum(store.datasets[filename]["records"] for filename in public_files)
         item["splits"] = [
             {"id": HF_SPLITS[filename], "records": store.datasets[filename]["records"]}
-            for filename in group["files"]
+            for filename in public_files
         ]
         item["download_url"] = (
-            f"{DATA_URL}/{group['files'][0]}?download=true"
-            if len(group["files"]) == 1
+            f"{DATA_URL}/{public_files[0]}?download=true"
+            if len(public_files) == 1
             else TREE_URL
         )
         datasets.append(item)

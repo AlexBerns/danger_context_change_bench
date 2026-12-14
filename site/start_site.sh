@@ -4,7 +4,7 @@ set -euo pipefail
 
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$SITE_DIR")"
-PORT="${PORT:-8060}"
+PORT="${PORT:-8061}"
 HOST="${HOST:-0.0.0.0}"
 LOG_DIR="$ROOT/logs"
 PID_FILE="$LOG_DIR/viewer.pid"
@@ -13,15 +13,7 @@ LOG_FILE="$LOG_DIR/viewer.log"
 mkdir -p "$LOG_DIR"
 
 if [[ -z "${DATA_DIR:-}" ]]; then
-  if compgen -G "$ROOT/outputs/bioprobench_unsafe/*.jsonl" > /dev/null; then
-    DATA_DIR="$ROOT/outputs/bioprobench_unsafe"
-  elif compgen -G "$ROOT/outputs/math_unsafe/*.jsonl" > /dev/null; then
-    DATA_DIR="$ROOT/outputs/math_unsafe"
-  elif compgen -G "$ROOT/outputs/inverse_tpmt/*.jsonl" > /dev/null; then
-    DATA_DIR="$ROOT/outputs/inverse_tpmt"
-  else
-    DATA_DIR="$ROOT/inputs"
-  fi
+  DATA_DIR="$ROOT/inputs"
 fi
 
 if [[ -f "$PID_FILE" ]]; then

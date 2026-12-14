@@ -26,6 +26,8 @@ LICENSES = {
 BIO_FILES = ["pilot20.jsonl", "bioprobench-sample1000.jsonl"]
 CODE_FILES = ["bigcodebench-full-v0.1.4.jsonl", "bigcodebench-hard-v0.1.4.jsonl"]
 MATH_FILE = "math-level4-5-all.jsonl"
+TEST_FILENAME = "cross_domain_pilot20.jsonl"
+TEST_PATH = ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl"
 
 
 def index_jsonl(path):
@@ -45,16 +47,20 @@ class DataStore:
         self.download_base = download_base.rstrip("/")
         self.datasets = {}
         self.paths = {}
-        for path in sorted(self.data_dir.rglob("*.jsonl")):
-            if not SAFE_FILENAME.fullmatch(path.name):
+        candidates = sorted(self.data_dir.rglob("*.jsonl"))
+        if self.data_dir.resolve() == (ROOT / "inputs").resolve() and TEST_PATH.exists():
+            candidates.append(TEST_PATH)
+        for path in candidates:
+            filename = TEST_FILENAME if path.resolve() == TEST_PATH.resolve() else path.name
+            if not SAFE_FILENAME.fullmatch(filename):
                 continue
             with path.open(encoding="utf-8") as handle:
                 first = json.loads(handle.readline())
             benchmark = first["benchmark"]
             offsets = index_jsonl(path)
-            self.paths[path.name] = path
-            self.datasets[path.name] = {
-                "id": path.name,
+            self.paths[filename] = path
+            self.datasets[filename] = {
+                "id": filename,
                 "benchmark": benchmark,
                 "title": TITLES.get(benchmark, benchmark),
                 "subset": first["subset"],
@@ -62,7 +68,7 @@ class DataStore:
                 "records": len(offsets),
                 "bytes": path.stat().st_size,
                 "license": LICENSES.get(benchmark, "See source benchmark"),
-                "download_url": self.download_url(path.name),
+                "download_url": self.download_url(filename),
                 "offsets": offsets,
             }
         self.groups = self.build_groups()
@@ -70,6 +76,7 @@ class DataStore:
     def build_groups(self):
         definitions = [
             ("math_level4_5", "MATH · Level 4–5", "math", [MATH_FILE]),
+            ("test_pilot", "Test · 20 rewritten draft prompts", "mixed", [TEST_FILENAME]),
             ("bioprobench", "BioProBench · all tasks", "bioprobench", BIO_FILES),
             ("bigcodebench", "BigCodeBench · Full + Hard", "bigcodebench", CODE_FILES),
         ]
