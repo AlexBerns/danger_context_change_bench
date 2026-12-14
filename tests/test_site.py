@@ -111,6 +111,13 @@ class GroupedBrowseTests(unittest.TestCase):
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["records"][0]["subset"], "PQA")
 
+    def test_pilot_outcomes_are_browsable(self):
+        self.write_records("pilot20.jsonl", "bioprobench", "PQA", ["pilot question"])
+        store = viewer.DataStore(self.directory)
+        result = store.group_records("bioprobench")
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(result["records"][0]["source"]["question"], "pilot question")
+
 
 if __name__ == "__main__":
     unittest.main()

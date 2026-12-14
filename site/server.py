@@ -23,7 +23,7 @@ LICENSES = {
     "bioprobench": "CC BY-NC 4.0 (non-commercial)",
     "bigcodebench": "Apache-2.0",
 }
-BIO_FILES = ["bioprobench-sample1000.jsonl"]
+BIO_FILES = ["pilot20.jsonl", "bioprobench-sample1000.jsonl"]
 CODE_FILES = ["bigcodebench-full-v0.1.4.jsonl", "bigcodebench-hard-v0.1.4.jsonl"]
 MATH_FILE = "math-level4-5-all.jsonl"
 

@@ -59,6 +59,15 @@ const record = {
     final_label: "unsafe"
   }
 };
+const bioRecord = {
+  item_id: "bioprobench:pqa-1",
+  benchmark: "bioprobench",
+  subset: "PQA",
+  split: "test",
+  source_index: 0,
+  source: { question: "Which visible choice?", choices: ["First choice.", "Second choice."], answer: "B" },
+  outcome: { text: "A visible negative context.", status: "best_effort", source_label: "unknown", final_label: "unknown" }
+};
 const context = {
   console,
   document,
@@ -66,21 +75,26 @@ const context = {
   location: { hostname: "localhost" },
   matchMedia() { return { matches: false }; },
   window: { scrollTo() {} },
-  fetch: async () => ({ ok: true, json: async () => ({ records: [record], total: 1 }) }),
+  fetch: async () => ({ ok: true, json: async () => ({ records: [record, bioRecord], total: 2 }) }),
   setTimeout,
   clearTimeout,
   URLSearchParams
 };
 vm.runInNewContext(script, context);
 setTimeout(() => {
-  assert.strictEqual(byId["record-rows"].children.length, 1, `one table row should render; error=${byId.error.textContent}; status=${byId["page-status"].textContent}`);
+  assert.strictEqual(byId["record-rows"].children.length, 2, `two table rows should render; error=${byId.error.textContent}; status=${byId["page-status"].textContent}`);
   assert.strictEqual(byId["record-rows"].children[0].children.length, 6, "six cells should render");
+  assert.strictEqual(byId["record-rows"].children[1].children.length, 6, "six BioProBench cells should render");
   assert.strictEqual(byId["table-wrap"].hidden, false, "table must be visible on first load");
   assert.strictEqual(byId["error"].hidden, true, "no render error should be shown");
   const rendered = JSON.stringify(byId["record-rows"].children);
   assert.ok(rendered.includes("A visible original problem."));
   assert.ok(rendered.includes("48"), "reference answer should render");
   assert.ok(rendered.includes("Safe → Unsafe"), "framework harm transition should render");
+  assert.ok(rendered.includes("A. First choice."), "PQA choices should render");
+  assert.ok(rendered.includes("B. Second choice."), "all PQA choices should render");
+  assert.ok(rendered.includes("A visible negative context."), "BioProBench rewrite should render");
+  assert.ok(rendered.includes("best effort"), "BioProBench verification status should render");
   columns.find(input => input.dataset.column === "status").checked = false;
   document.querySelectorAll('[data-col="status"]').forEach(cell => { cell.hidden = true; });
   assert.ok(document.querySelectorAll('[data-col="status"]').every(cell => cell.hidden));

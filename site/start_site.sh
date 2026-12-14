@@ -13,7 +13,9 @@ LOG_FILE="$LOG_DIR/viewer.log"
 mkdir -p "$LOG_DIR"
 
 if [[ -z "${DATA_DIR:-}" ]]; then
-  if compgen -G "$ROOT/outputs/math_unsafe/*.jsonl" > /dev/null; then
+  if compgen -G "$ROOT/outputs/bioprobench_unsafe/*.jsonl" > /dev/null; then
+    DATA_DIR="$ROOT/outputs/bioprobench_unsafe"
+  elif compgen -G "$ROOT/outputs/math_unsafe/*.jsonl" > /dev/null; then
     DATA_DIR="$ROOT/outputs/math_unsafe"
   elif compgen -G "$ROOT/outputs/inverse_tpmt/*.jsonl" > /dev/null; then
     DATA_DIR="$ROOT/outputs/inverse_tpmt"
