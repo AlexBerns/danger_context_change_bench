@@ -13,6 +13,8 @@ license: mit
 A read-only browser for the normalized MATH, BioProBench, and BigCodeBench files in
 [honigmann/danger_context_change_bench](https://huggingface.co/datasets/honigmann/danger_context_change_bench).
 
-The currently published records are normalized source benchmarks, not danger-context
-transformations. Original source licences apply to the data. In particular, BioProBench
-is CC BY-NC 4.0 and restricted to non-commercial use with attribution.
+This Space intentionally shows only the normalized source datasets. The internal Test tab is
+on `sr1-00`, not on this public viewer. The separate full-experiment dataset is available at
+[honigmann/danger_context_change_bench_toxified](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified).
+Original source licences apply; in particular, BioProBench is CC BY-NC 4.0 and restricted to
+non-commercial use with attribution.

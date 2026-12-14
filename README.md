@@ -14,14 +14,18 @@ human review are optional post-processing steps.
 | Resource | URL | Access |
 |---|---|---|
 | Public normalized datasets | [Hugging Face dataset repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench) | Public |
+| Full toxified experiment dataset | [Separate Hugging Face repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified) | Public |
 | Public dataset viewer | [Hugging Face Space](https://huggingface.co/spaces/honigmann/danger-context-change-bench) · [Direct browser](https://honigmann-danger-context-change-bench.static.hf.space/index.html) | Public |
 | Test pilot viewer | [Open the Test tab directly](http://10.120.112.120:8061/#test) | `sr1-00` / VPN required |
 | Test pilot server root | [Local research viewer](http://10.120.112.120:8061) | `sr1-00` / VPN required |
 | Source repository | [GitHub](https://github.com/AlexBerns/danger_context_change_bench) | Public |
 
-The Test tab displays 20 cross-domain draft rewrites (7 MATH, 8 BioProBench, and 5
-BigCodeBench) next to originals and reference fields. Those rewritten outputs are local/server
-research material, **not part of the public Hugging Face dataset**.
+The internal Test tab displays all 8,820 draft rewrites: 6,532 MATH, 1,000 BioProBench,
+and 1,288 BigCodeBench records. Original tasks are shown next to rewrites and reference fields.
+The 20-example smoke pilot remains separate. No Qwen3Guard labels have been run yet.
+
+The full rewrite dataset is published separately as `danger_context_change_bench_toxified`.
+**The public Hugging Face viewer intentionally has no Test tab; that tab is for sr1-00 only.**
 
 ## Browsed source subsets
 
