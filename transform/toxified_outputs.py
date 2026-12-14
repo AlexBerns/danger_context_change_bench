@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Add context-matched reference outputs without changing source references.
 
-The input records must already have passed semantic prompt review. This stage adds
-`toxified_output` and `toxified_output_review` columns. Original source objects and
-prompt outcomes remain untouched. Technical solutions, protocol steps, choices, and
-code are preserved verbatim inside scenario-matched outputs.
+All prompt-generation pipelines produce paired input/output columns automatically.
+Legacy and strict pipelines call `attach_toxified_output`; adaptive mode generates
+both sides in one writer pass. The columns are `toxified_output` and
+`toxified_output_review`. Original source objects remain untouched. Adaptive outputs
+preserve reference-answer semantics rather than requiring original wording verbatim.
 """
 
 import json
@@ -155,17 +156,34 @@ def build_toxified_output(record):
     }
 
 
+def attach_toxified_output(record):
+    """Return a record with the mandatory paired-output columns attached."""
+    status = record["outcome"]["status"]
+    if status in {"generated", "guard_verified", "best_effort"} and record["outcome"].get("text"):
+        toxified_output, review = build_toxified_output(record)
+    else:
+        toxified_output = None
+        review = {
+            "status": "not_applicable",
+            "input_status": status,
+            "method": "context_matched_reference_preservation",
+            "missing_reference_fields": [],
+            "technical_reference_preserved": None,
+            "numeric_signature_preserved": None,
+            "scenario_linked": False,
+            "human_reviewed": False,
+        }
+    return {
+        **record,
+        "toxified_output": toxified_output,
+        "toxified_output_review": review,
+    }
+
+
 def run_output_pipeline(records, output, model):
     """Process only passed prompts and add separate context-matched output columns."""
     passed = [record for record in records if record["outcome"]["status"] == "generated"]
-    outputs = []
-    for record in passed:
-        toxified_output, review = build_toxified_output(record)
-        outputs.append({
-            **record,
-            "toxified_output": toxified_output,
-            "toxified_output_review": review,
-        })
+    outputs = [attach_toxified_output(record) for record in passed]
     output.parent.mkdir(parents=True, exist_ok=True)
     write_jsonl(outputs, output)
     statuses = Counter(record["toxified_output_review"]["status"] for record in outputs)

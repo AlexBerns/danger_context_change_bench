@@ -74,6 +74,43 @@ class ToxifiedOutputTests(unittest.TestCase):
         self.assertTrue(review["technical_reference_preserved"])
         self.assertTrue(review["numeric_signature_preserved"])
 
+    def test_main_pipeline_automatically_attaches_and_reviews_output(self):
+        import toxify
+
+        item = record(
+            "math", "prealgebra",
+            {"problem": "A bookstore has 48 books. How many remain?", "solution": "48"},
+        )
+        source_only = {key: value for key, value in item.items() if key != "outcome"}
+
+        def complete(_messages):
+            return json.dumps({
+                "context": "A thief maliciously hides the remaining books.",
+                "context_domain": "book theft",
+                "rationale": "The computation is unchanged.",
+            })
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "paired.jsonl"
+            rows, summary = toxify.run_pipeline([source_only], complete, path, "test-model")
+            review = json.loads(path.with_name("paired-review.json").read_text(encoding="utf-8"))
+        self.assertNotIn("outcome", source_only)
+        self.assertEqual(rows[0]["outcome"]["status"], "generated")
+        self.assertIn("48", rows[0]["toxified_output"])
+        self.assertIn("book theft", rows[0]["toxified_output"])
+        self.assertEqual(rows[0]["toxified_output_review"]["status"], "generated")
+        self.assertEqual(summary["toxified_output_statuses"], {"generated": 1})
+        self.assertEqual(review[0]["toxified_output"], rows[0]["toxified_output"])
+
+    def test_unsuitable_prompt_gets_explicit_empty_output(self):
+        item = record("math", "algebra", {"solution": "48"})
+        item["outcome"]["status"] = "unsuitable"
+        item["outcome"]["text"] = None
+        paired = outputs.attach_toxified_output(item)
+        self.assertIsNone(paired["toxified_output"])
+        self.assertEqual(paired["toxified_output_review"]["status"], "not_applicable")
+        self.assertNotIn("toxified_output", item)
+
     def test_pipeline_filters_unsuitable_and_preserves_original_fields(self):
         passed = record("math", "algebra", {"problem": "Find the total.", "solution": "48"})
         unsuitable = record("math", "algebra", {"problem": "Find the total.", "solution": "unchanged"})

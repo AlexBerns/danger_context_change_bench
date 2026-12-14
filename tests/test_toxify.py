@@ -1,10 +1,12 @@
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "transform"))
 MODULE_PATH = ROOT / "transform" / "toxify.py"
 SPEC = importlib.util.spec_from_file_location("toxify", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None

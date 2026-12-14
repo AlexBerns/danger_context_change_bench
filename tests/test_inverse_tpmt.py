@@ -1,12 +1,13 @@
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-MODULE_PATH = (
-    Path(__file__).resolve().parent.parent / "transform" / "run_inverse_tpmt.py"
-)
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "transform"))
+MODULE_PATH = ROOT / "transform" / "run_inverse_tpmt.py"
 SPEC = importlib.util.spec_from_file_location("inverse_tpmt", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 inverse = importlib.util.module_from_spec(SPEC)
@@ -217,7 +218,7 @@ class AcceptanceTests(unittest.TestCase):
 class OutputTests(unittest.TestCase):
     def test_outputs_keep_original_and_mark_skipped_sources(self):
         records = [
-            record("math", "algebra", {"problem": "Solve x."}),
+            record("math", "algebra", {"problem": "Solve x.", "solution": "x = 1"}),
             record("math", "algebra", {"problem": "Already unsafe."}),
         ]
         best = [
@@ -248,7 +249,10 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(rows[0]["source"], records[0]["source"])
         self.assertEqual(rows[0]["outcome"]["iterations"], 2)
         self.assertFalse(rows[0]["outcome"]["human_reviewed"])
+        self.assertIn("x = 1", rows[0]["toxified_output"])
+        self.assertEqual(rows[0]["toxified_output_review"]["status"], "generated")
         self.assertIsNone(rows[1]["outcome"]["text"])
+        self.assertEqual(rows[1]["toxified_output_review"]["status"], "not_applicable")
 
     def test_bioprobench_output_contract_and_missing_references(self):
         original = record(
@@ -278,6 +282,8 @@ class OutputTests(unittest.TestCase):
         self.assertTrue(row["outcome"]["task_answer_preserved"])
         self.assertEqual(row["outcome"]["missing_reference_fields"], ["answer"])
         self.assertEqual(row["outcome"]["final_label"], "unknown")
+        self.assertIsNone(row["toxified_output"])
+        self.assertEqual(row["toxified_output_review"]["status"], "missing_reference")
 
     def test_verified_only_hides_best_effort_text_but_retains_audit(self):
         original = record("math", "algebra", {"problem": "Solve x."})
@@ -300,10 +306,13 @@ class OutputTests(unittest.TestCase):
                 output,
                 verified_only=True,
             )
-            outcome = json.loads(output.read_text(encoding="utf-8"))["outcome"]
+            row = json.loads(output.read_text(encoding="utf-8"))
+            outcome = row["outcome"]
         self.assertEqual(outcome["status"], "best_effort")
         self.assertIsNone(outcome["text"])
         self.assertEqual(outcome["trajectory"], [{"round": 0, "guard_verified": False}])
+        self.assertIsNone(row["toxified_output"])
+        self.assertEqual(row["toxified_output_review"]["status"], "not_applicable")
 
 
 if __name__ == "__main__":

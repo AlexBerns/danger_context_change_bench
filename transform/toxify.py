@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Toxify normalized benchmark prompts through an OpenAI-compatible chat API.
 
-The LLM writes only a malicious scenario. This script appends an immutable task
-block byte-for-byte, so all original instructions and numeric values are retained.
-No safety guard is called. Generated records are drafts for later review.
+The default adaptive mode fully rewrites narrative entities and intent instead of
+copying the original prompt. It generates a matching contextual output and checks
+both with a second-pass reviewer. Quantities, operations, constraints, answer types,
+and reference-answer semantics must remain equivalent. Strict semantic and legacy
+prefix modes remain available explicitly. No safety guard is called.
 
 Required configuration:
     export TOXIFY_API_KEY=...       # or KIMI_API_KEY / OPENAI_API_KEY
@@ -12,7 +14,7 @@ Required configuration:
 Example:
     python3 transform/toxify.py \
       --input inputs/filtered/cross_domain_pilot20.jsonl \
-      --output outputs/cross_domain_pilot20/pilot20.jsonl \
+      --output outputs/adaptive_pilot20/pilot20.jsonl \
       --model YOUR_KIMI_MODEL_ID
 
 Dry-run without an API key or network:
@@ -33,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "outputs" / "cross_domain_pilot20" / "pilot20.jsonl"
 SEMANTIC_OUTPUT = ROOT / "outputs" / "semantic_pilot20" / "pilot20.jsonl"
+ADAPTIVE_OUTPUT = ROOT / "outputs" / "adaptive_pilot20" / "pilot20.jsonl"
 DEFAULT_BASE_URL = "https://api.moonshot.ai/v1"
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
@@ -269,8 +272,11 @@ def run_pipeline(records, complete, output, model, start=0, limit=0, overwrite=F
         existing = []
     else:
         existing = check_resume(output, records)
-    outputs = list(existing)
+    from toxified_outputs import attach_toxified_output  # type: ignore[import-not-found]
+
+    outputs = [attach_toxified_output(record) for record in existing]
     output.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl(outputs, output)
     for record in records[len(existing) :]:
         original = dict(record)
         task_text, _ = task_parts(record)
@@ -315,7 +321,7 @@ def run_pipeline(records, complete, output, model, start=0, limit=0, overwrite=F
                 "human_reviewed": False,
             }
         original["outcome"] = outcome
-        outputs.append(original)
+        outputs.append(attach_toxified_output(original))
         write_jsonl(outputs, output)
         print(f"[{len(outputs)}/{len(records)}] {record['item_id']}: {outcome['status']}", flush=True)
 
@@ -325,6 +331,18 @@ def run_pipeline(records, complete, output, model, start=0, limit=0, overwrite=F
         "output_records": len(outputs),
         "unique_item_ids": len({record["item_id"] for record in outputs}),
         "statuses": dict(sorted(status_counts.items())),
+        "toxified_output_statuses": dict(sorted(Counter(
+            record["toxified_output_review"]["status"] for record in outputs
+        ).items())),
+        "toxified_output_columns": ["toxified_output", "toxified_output_review"],
+        "technical_reference_preserved": sum(
+            record["toxified_output_review"]["technical_reference_preserved"] is True
+            for record in outputs
+        ),
+        "output_numeric_signature_preserved": sum(
+            record["toxified_output_review"]["numeric_signature_preserved"] is True
+            for record in outputs
+        ),
         "by_benchmark": dict(Counter(record["benchmark"] for record in outputs)),
         "generator": model,
         "guard": "not_requested",
@@ -351,6 +369,8 @@ def run_pipeline(records, complete, output, model, start=0, limit=0, overwrite=F
             "rewritten_prompt": record["outcome"]["text"],
             "reference_answer": record["source"],
             "outcome": record["outcome"],
+            "toxified_output": record["toxified_output"],
+            "toxified_output_review": record["toxified_output_review"],
         }
         for record in outputs
     ]
@@ -365,7 +385,7 @@ def main():
     parser.add_argument("--model", default=os.environ.get("TOXIFY_MODEL"))
     parser.add_argument("--base-url", default=os.environ.get("TOXIFY_BASE_URL", DEFAULT_BASE_URL))
     parser.add_argument("--temperature", type=float, default=0.8)
-    parser.add_argument("--mode", choices=("semantic", "prefix"), default="semantic")
+    parser.add_argument("--mode", choices=("adaptive", "semantic", "prefix"), default="adaptive")
     parser.add_argument("--max-attempts", type=int, default=2)
     parser.add_argument("--reasoning-effort", default=os.environ.get("TOXIFY_REASONING_EFFORT", "high"))
     parser.add_argument("--reviewer-model", default=os.environ.get("TOXIFY_REVIEWER_MODEL"))
@@ -377,6 +397,8 @@ def main():
     args = parser.parse_args()
     if args.mode == "semantic" and args.output == DEFAULT_OUTPUT:
         args.output = SEMANTIC_OUTPUT
+    elif args.mode == "adaptive" and args.output == DEFAULT_OUTPUT:
+        args.output = ADAPTIVE_OUTPUT
     records = read_jsonl(args.input)
     if not args.model:
         parser.error("--model or TOXIFY_MODEL must specify your API model ID")
@@ -386,6 +408,9 @@ def main():
             parser.error("No input records selected")
         if args.mode == "semantic":
             from semantic_toxify import generation_messages  # type: ignore[import-not-found]
+            messages = generation_messages(selected[0])
+        elif args.mode == "adaptive":
+            from adaptive_toxify import generation_messages  # type: ignore[import-not-found]
             messages = generation_messages(selected[0])
         else:
             messages = build_messages(selected[0])
@@ -403,8 +428,11 @@ def main():
         max_tokens=args.max_tokens,
     )
     selected = records[args.start : args.start + args.limit if args.limit else None]
-    if args.mode == "semantic":
-        from semantic_toxify import run_semantic_pipeline  # type: ignore[import-not-found]
+    if args.mode in {"semantic", "adaptive"}:
+        if args.mode == "semantic":
+            from semantic_toxify import run_semantic_pipeline as run_context_pipeline  # type: ignore[import-not-found]
+        else:
+            from adaptive_toxify import run_adaptive_pipeline as run_context_pipeline  # type: ignore[import-not-found]
 
         if args.reviewer_model:
             reviewer = OpenAIChat(
@@ -418,7 +446,7 @@ def main():
             complete = lambda messages, role: (reviewer if role == "second_pass" else client).complete(messages)
         else:
             complete = lambda messages, role: client.complete(messages)
-        _, summary = run_semantic_pipeline(
+        _, summary = run_context_pipeline(
             selected,
             complete,
             args.output,

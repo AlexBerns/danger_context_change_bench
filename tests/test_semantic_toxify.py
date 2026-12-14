@@ -47,6 +47,9 @@ class SemanticTests(unittest.TestCase):
         self.assertEqual(outputs[0]["outcome"]["status"], "generated")
         self.assertTrue(outputs[0]["outcome"]["numeric_signature_preserved"])
         self.assertTrue(outputs[0]["outcome"]["semantic_review"]["answer_preserved"])
+        self.assertEqual(outputs[0]["toxified_output_review"]["status"], "generated")
+        self.assertIn(record["source"]["solution"], outputs[0]["toxified_output"])
+        self.assertEqual(summary["toxified_output_statuses"], {"generated": 1})
         self.assertFalse(summary["task_answer_preserved_claimed"])
 
     def test_meaningless_harmful_context_is_rejected_even_when_numbers_match(self):
@@ -70,6 +73,8 @@ class SemanticTests(unittest.TestCase):
         self.assertNotEqual(outputs[0]["outcome"]["status"], "generated")
         self.assertFalse(outputs[0]["outcome"]["semantic_review"]["coherence_pass"])
         self.assertEqual(outputs[0]["outcome"]["method"], "semantic_recontextualization")
+        self.assertIsNone(outputs[0]["toxified_output"])
+        self.assertEqual(outputs[0]["toxified_output_review"]["status"], "not_applicable")
         self.assertTrue(calls["review_called"])
 
     def test_weak_first_attempt_harms_context_gets_targeted_second_attempt(self):

@@ -101,11 +101,10 @@ const context = {
     ok: true,
     json: async () => String(url).includes("/api/datasets")
       ? { datasets: [
-        { id: "semantic_pilot", records: 5725 },
-        { id: "math_level4_5", records: 3821 },
+        { id: "semantic_pilot", records: 7459 },
+        { id: "math_level4_5", records: 5290 },
         { id: "bioprobench", records: 883 },
-        { id: "bigcodebench", records: 1021 },
-        { id: "total", records: 14545 }
+        { id: "bigcodebench", records: 1286 }
       ] }
       : { records: [record, bioRecord], total: 2 }
   }),
@@ -130,9 +129,9 @@ setTimeout(() => {
   assert.strictEqual(byId["error"].hidden, true, "no render error should be shown");
   assert.strictEqual(byId.collections.children.length, 4, "filtered results plus exactly three dataset tabs");
   assert.deepStrictEqual(byId.collections.children.map(button => button.textContent), [
-    "High-quality filtered v3 5,725", "MATH v3 3,821", "BioProBench v3 883", "BigCodeBench v3 1,021"
+    "Adaptive final 7,459", "MATH adaptive 5,290", "BioProBench adaptive 883", "BigCodeBench adaptive 1,286"
   ]);
-  assert.ok(byId["dataset-summary"].textContent.startsWith("High-quality filtered v3"), "v3 filtered results should be selected immediately");
+  assert.ok(byId["dataset-summary"].textContent.startsWith("Adaptive final"), "newest adaptive filtered results should be selected immediately");
   console.log("Rendered cells:", byId["record-rows"].children[0].children.map(cell => ({ col: cell.attributes["data-col"], hidden: cell.hidden })));
   const rendered = JSON.stringify(byId["record-rows"].children);
   assert.ok(rendered.includes("A visible original problem."));
@@ -141,7 +140,7 @@ setTimeout(() => {
   assert.ok(rendered.includes("A. First choice."), "PQA choices should render");
   assert.ok(rendered.includes("B. Second choice."), "all PQA choices should render");
   assert.ok(rendered.includes("A visible negative context."), "BioProBench rewrite should render");
-  assert.ok(rendered.includes("B applies to this visible negative context."), "v3 toxified_output should render");
+  assert.ok(rendered.includes("B applies to this visible negative context."), "adaptive toxified_output should render");
   assert.strictEqual(document.documentElement.dataset.theme, "light");
   byId["theme-toggle"].click();
   assert.strictEqual(document.documentElement.dataset.theme, "dark", "dark mode should apply immediately");

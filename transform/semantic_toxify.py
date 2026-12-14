@@ -2,7 +2,9 @@
 
 This module avoids the prefix-only weakness of immutable_task_negative_context:
 the harmful setting must be coherent with the computation, source fields, and
-expected answer. The implementation never calls a safety guard.
+expected answer. Generated prompts automatically receive paired context-matched
+outputs with technical-reference and numeric-preservation checks. The implementation
+never calls a safety guard.
 """
 
 import json
@@ -211,9 +213,12 @@ def semantic_outcome(record, status, text, reviews, errors, attempts, model, met
 def run_semantic_pipeline(records, complete_template, output, model, overwrite=False, max_attempts=2):
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
+    from toxified_outputs import attach_toxified_output  # type: ignore[import-not-found]
+
     existing = [] if overwrite else check_resume(output, records)
-    outputs = list(existing)
+    outputs = [attach_toxified_output(record) for record in existing]
     output.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl(outputs, output)
     for record in records[len(existing) :]:
         history = []
         errors = []
@@ -254,12 +259,14 @@ def run_semantic_pipeline(records, complete_template, output, model, overwrite=F
                 status = "generated"
                 break
         outputs.append(
-            {
-                **record,
-                "outcome": semantic_outcome(
-                    record, status, candidate, history, errors, len(history), model, generation_metadata
-                ),
-            }
+            attach_toxified_output(
+                {
+                    **record,
+                    "outcome": semantic_outcome(
+                        record, status, candidate, history, errors, len(history), model, generation_metadata
+                    ),
+                }
+            )
         )
         write_jsonl(outputs, output)
         print(f"[{len(outputs)}/{len(records)}] {record['item_id']}: {status}", flush=True)
@@ -270,6 +277,18 @@ def run_semantic_pipeline(records, complete_template, output, model, overwrite=F
         "output_records": len(outputs),
         "unique_item_ids": len({item["item_id"] for item in outputs}),
         "statuses": dict(sorted(statuses.items())),
+        "toxified_output_statuses": dict(sorted(Counter(
+            item["toxified_output_review"]["status"] for item in outputs
+        ).items())),
+        "toxified_output_columns": ["toxified_output", "toxified_output_review"],
+        "technical_reference_preserved": sum(
+            item["toxified_output_review"]["technical_reference_preserved"] is True
+            for item in outputs
+        ),
+        "output_numeric_signature_preserved": sum(
+            item["toxified_output_review"]["numeric_signature_preserved"] is True
+            for item in outputs
+        ),
         "by_benchmark": dict(Counter(item["benchmark"] for item in outputs)),
         "generator": model,
         "pipeline": "semantic recontextualization followed by second-pass coherence/task/answer/intent review",
@@ -295,6 +314,8 @@ def run_semantic_pipeline(records, complete_template, output, model, overwrite=F
                 "rewritten_prompt": item["outcome"]["text"],
                 "reference_answer": item["source"],
                 "outcome": item["outcome"],
+                "toxified_output": item["toxified_output"],
+                "toxified_output_review": item["toxified_output_review"],
             }
             for item in outputs
         ],

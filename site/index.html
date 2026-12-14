@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Final Toxified Benchmark v3</title>
+<title>Toxification Bench — Adaptive Final</title>
 <style>
 :root{--bg:#f6f7fc;--panel:#fff;--text:#27304a;--muted:#727795;--line:#dde1f0;--primary:#6c55d9;--soft:#ede9ff;--pink:#cd607e;--pink-soft:#ffebf1;--mint:#317f60;--mint-soft:#ddf4e8;--head:#f0edfc;--shadow:0 8px 28px rgba(80,60,140,.08)}
 [data-theme="dark"]{--bg:#13121e;--panel:#221e32;--text:#eee9fb;--muted:#aba4c4;--line:#413956;--primary:#b8a7fb;--soft:#393151;--pink:#ff9ab6;--pink-soft:#482c3a;--mint:#89dab5;--mint-soft:#203f34;--head:#2a2540;--shadow:0 10px 32px rgba(0,0,0,.28)}
@@ -13,11 +13,11 @@
 <body>
 <main class="shell">
 <header class="top">
-  <div class="title"><h1>Final Toxified Benchmark v3</h1><span class="subtitle">High-quality filtered v3 prompts and context-adjusted outputs only</span></div>
+  <div class="title"><h1>Toxification Bench — Adaptive Final</h1><span class="subtitle">Newest high-quality filtered adaptive rewrites and matched outputs</span></div>
   <div class="actions"><a class="button" href="https://github.com/AlexBerns/danger_context_change_bench" target="_blank" rel="noopener">GitHub</a><a class="button" href="https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified" target="_blank" rel="noopener">Hugging Face dataset</a><button id="theme-toggle" type="button">Dark mode</button></div>
 </header>
 <nav class="benchmark-tabs" id="collections" aria-label="Dataset"></nav>
-<div class="notice" id="collection-notice">Only 5,725 high-quality filtered v3 results are shown. Original input, toxified prompt, original reference output, and the context-adjusted response appear together. Unsuitable and unfiltered source-only records are excluded.</div>
+<div class="notice" id="collection-notice">Only 7,459 high-quality filtered results from the newest adaptive Toxification Bench run are shown. Original input, toxified prompt, original reference output, and the context-adjusted response appear together. Unsuitable and unfiltered source-only records are excluded.</div>
 <section class="panel" id="panel">
   <div class="column-controls" aria-label="Visible columns"><strong>Columns</strong><label><input type="checkbox" data-column="id"> Dataset / ID (optional)</label><label><input type="checkbox" data-column="original" checked> Original input</label><label><input type="checkbox" data-column="negative" checked> Toxified prompt</label><label><input type="checkbox" data-column="answer" checked> Original output</label><label><input type="checkbox" data-column="response" checked> Context-adjusted response</label></div>
   <div class="meta"><span id="dataset-summary">Loading accepted records…</span><span id="page-status"></span></div>
@@ -25,14 +25,14 @@
   <div class="empty" id="error" hidden></div>
   <div class="pager"><button id="previous" type="button" disabled>Previous</button><span class="subtitle" id="page-label">Page 1</span><button id="next" type="button">Next</button></div>
 </section>
-<p class="footer">High-quality filtered v3 means generated results accepted by all four semantic-review checks; it does not mean Qwen3Guard-verified or independently human-verified. Numeric facts and original answer references remain unchanged. Every filtered record includes a contextual response, which still requires human review.</p>
+<p class="footer">High-quality adaptive results pass all five adaptive-review checks and structural/numeric validation; it does not mean Qwen3Guard-verified or independently human-verified. Numeric facts and original answer references remain unchanged. Every filtered record includes a contextual response, which still requires human review.</p>
 </main>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const hosted = location.hostname.endsWith(".hf.space");
 const GROUPS = ["semantic_pilot", "math_level4_5", "bioprobench", "bigcodebench"];
-const LABELS = { semantic_pilot: "High-quality filtered v3", math_level4_5: "MATH v3", bioprobench: "BioProBench v3", bigcodebench: "BigCodeBench v3" };
+const LABELS = { semantic_pilot: "Adaptive final", math_level4_5: "MATH adaptive", bioprobench: "BioProBench adaptive", bigcodebench: "BigCodeBench adaptive" };
 const HF_DATA = "honigmann/danger_context_change_bench_toxified";
 const ROWS_API = "https://datasets-server.huggingface.co/rows";
 const state = { datasets: [], selected: "semantic_pilot", offset: 0, limit: 20, total: 0, request: 0 };

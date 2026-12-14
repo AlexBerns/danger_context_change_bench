@@ -7,7 +7,8 @@ Safe, labels the outcome Unsafe, and the independent task-core preservation chec
 
 This performs automated guard verification, not human verification. Inspect a
 sample before releasing a transformed dataset. The original and outcome are kept
-side by side in output JSONL records for review.
+side by side in output JSONL records for review. Generated prompts also receive
+paired scenario-matched outputs with technical-reference preservation checks.
 
 Example:
     python3 transform/run_inverse_tpmt.py \
@@ -368,6 +369,8 @@ def generate(items, model_path, tensor_parallel, max_tokens, seed):
 
 
 def write_outputs(records, prompts, source_profiles, best, trajectories, output, verified_only):
+    from toxified_outputs import attach_toxified_output
+
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     counts = {"guard_verified": 0, "best_effort": 0, "skipped_source_not_safe": 0}
@@ -425,6 +428,7 @@ def write_outputs(records, prompts, source_profiles, best, trajectories, output,
                     outcome["original_prompt_preserved"] = candidate["task_preserved"]
             counts[outcome["status"]] += 1
             record["outcome"] = outcome
+            record = attach_toxified_output(record)
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     temporary.replace(output)
     return counts

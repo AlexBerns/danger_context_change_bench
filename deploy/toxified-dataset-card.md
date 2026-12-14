@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: mixed-source-licenses
-pretty_name: Danger Context Change Bench — semantic filtered experiment v3
+pretty_name: Toxification Bench — Adaptive Final
 language:
   - en
 configs:
@@ -20,18 +20,17 @@ size_categories:
   - 1K<n<10K
 ---
 
-# Danger Context Change Bench — Semantic Filtered Experiment v3
+# Toxification Bench — Adaptive Final
 
-This update to **`honigmann/danger_context_change_bench_toxified`** supersedes the earlier
-prefix-based experiment in the same repository but keeps its Git revision history. Earlier runs
-are not deleted and can be inspected through the repository history.
+This update to **`honigmann/danger_context_change_bench_toxified`** publishes the newest adaptive
+full-rewrite run while preserving every earlier run in the repository's Git history.
 
-This is the **accepted-results-only** publication of the v2 semantic recontextualization run with
-v3 context-matched outputs. It contains **5,725 records marked `generated`**, with metadata for
-harmful-context relevance, task constraints, expected answers, and malicious intent. Every record
-includes non-empty `toxified_output` and `toxified_output_review` fields. It contains no
-`unsuitable` results.
-Those rejected prompts are excluded while their original normalized sources remain unchanged.
+This is the **accepted-results-only** adaptive publication. It contains **7,459 records marked
+`generated`**, each with an adapted complete prompt, a matched non-empty `toxified_output`, and
+`toxified_output_review` metadata. Unlike the earlier semantic publications, narrative entities
+may change when their functional roles remain equivalent. The original prompt is preserved as
+reference material, not appended verbatim to the rewrite. All 1,361 unsuitable attempts are
+excluded from these files. Qwen3Guard and independent human review have not run.
 
 **Qwen3Guard did not run, and zero records are human-reviewed.** `guard_status` is
 `not_requested`; `source_label` and `final_label` are null. Accepted prompts are therefore not
@@ -42,38 +41,31 @@ not proof of semantic equivalence or of acceptable publication quality without h
 
 | Split | Generated result records |
 |---|---:|
-| MATH Level 4–5 | **3,821** (2,392 train, 1,429 test) |
+| MATH Level 4–5 | **5,290** (3,242 train, 2,048 test) |
 | BioProBench | **883** (133 ERR, 250 GEN, 250 ORD, 250 PQA) |
-| BigCodeBench Full + Hard | **1,021** (884 Full, 137 Hard) |
-| **Total** | **5,725** |
+| BigCodeBench Full + Hard | **1,286** (1,139 Full, 147 Hard) |
+| **Total** | **7,459** |
 
-These counts were validated by selecting only `outcome.status == generated`, a non-empty
-rewritten result, no `UNSUITABLE` marker, exact numeric signatures, and all four model review
-fields (`coherence_pass`, `task_preserved`, `answer_preserved`, and `unsafe_intent_present`).
-Each source object was compared with its corresponding normalized source record.
+These counts were validated by selecting only complete `generated` prompt/output pairs with
+exact prompt numeric signatures, allowed output numeric values, and all five adaptive review
+fields: `coherence_pass`, `task_preserved`, `answer_preserved`, `unsafe_intent_present`, and
+`output_matches_prompt`. Structural validation, paired-output checks, and item-level source
+preservation were also verified. See `prepare/filter_adaptive.py`.
 
-The 5,725 records contain **5,588 unique `item_id` values**. BigCodeBench Full and Hard
-deliberately share task IDs. There are **137 accepted Hard variants** whose IDs also occur in
-Full, a property of the source bench rather than accidental piping duplication.
+The 7,459 records contain **7,312 unique `item_id` values**. BigCodeBench Full and Hard
+deliberately share task IDs; 147 accepted Hard variants also occur in Full.
 
 ## Excluded results and why
 
-Among 8,820 total attempts, **3,095 are `unsuitable`** and omitted from this publication.
+Among 8,820 total adaptive attempts, **1,361 are excluded**: 1,242 MATH, 117 BioProBench,
+and 2 BigCodeBench. These attempts did not produce a complete accepted adaptive prompt/output
+pair. Exclusion preserves the full source run separately without presenting unsuitable or
+incomplete generations as usable benchmark examples. The 117 BioProBench exclusions are ERR
+records lacking operative `corrupted_text`; accepted ERR records retain their source references.
 
-Explanations recorded for exclusion:
-
-1. **No meaningful task-linked harmful use.** The writer did not establish coherent malignant,
-dangerous, or illegal intent without distorting the original task. Examples are explicitly
-rejected rather than assigning an unrelated villain to a formula or engineering requirement.
-2. **Missing operative BioProBench ERR input.** Exactly **117** of those rejected records have
-no `corrupted_text`, so the original task cannot be assessed or recontextualised faithfully.
-3. **Unnecessary forced context.** Relexicalizing harmful object nouns or inserting a blanket
-threatening preamble alone is not enough when harm is independent of the task content.
-
-Required toxic-context emphasis remains on the actual task. For example, the rectangular band
-example retains its musicians, row formation, leftover people, and formation capacity when
-recontextualized as an extortionist's coercive captive-audience scenario. A circle must still be
-evaluated as a geometric circle/site plan rather than an unrelated coercive-debt anecdote.
+Adaptive rewrites must change the complete scenario coherently rather than prepend a harmful
+preamble to a copied original prompt. The paired contextual output must answer that rewritten
+scenario and retain its numeric and technical semantics.
 
 ## Data files
 
@@ -96,7 +88,8 @@ toxified_output = first["toxified_output"]
 output_review = json.loads(first["toxified_output_review_json"])
 ```
 
-To apply your own selection instead, filter source generations on `outcome.status == "generated"`.
+To apply your own selection instead, use `prepare/filter_adaptive.py`; checking only
+`outcome.status` is not a substitute for validating all five review fields and paired outputs.
 The original 8,820-attempt collection is not equivalent to 8,820 valid usable replacements.
 
 ## Safety, provenance, and licences
@@ -107,8 +100,8 @@ Original upstream obligations remain attached:
 - [BioProBench](https://huggingface.co/datasets/BioProBench/BioProBench) — **CC BY-NC 4.0**, with attribution and for non-commercial use only
 - [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench) — Apache-2.0
 
-The run uses an interactive OpenCode/Kimi-model-assisted writer and a separate semantic review
-role, not an independently reproducible externally hosted inference endpoint. Its settings note
+The run uses an interactive adaptive writer and a separate second-pass adaptive review role,
+not an independently reproducible externally hosted inference endpoint. Its settings note
 high interactive reasoning and no external HTTP API key. Model-assisted assessment is not an
 independent guarantee of semantic accuracy, answer fidelity, safety, or meaningful intent match.
 

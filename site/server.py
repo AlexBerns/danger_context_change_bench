@@ -23,7 +23,7 @@ LICENSES = {
     "bioprobench": "CC BY-NC 4.0 (non-commercial)",
     "bigcodebench": "Apache-2.0",
 }
-TOXIFIED_DIR = ROOT / "outputs" / "full_scale_semantic_toxification_v3"
+TOXIFIED_DIR = ROOT / "outputs" / "adaptive_filtered"
 SEMANTIC_FILES = {
     "toxified-math-level4-5-all.jsonl": TOXIFIED_DIR / "math-level4-5-all.jsonl",
     "toxified-bioprobench-sample1000.jsonl": TOXIFIED_DIR / "bioprobench-sample1000.jsonl",
@@ -91,10 +91,10 @@ class DataStore:
         BIO_OUTPUT = ["toxified-bioprobench-sample1000.jsonl"]
         CODE_OUTPUT = ["toxified-bigcodebench-all.jsonl"]
         definitions = [
-            ("semantic_pilot", "High-quality filtered results · v3 only", "mixed", list(SEMANTIC_FILES)),
-            ("math_level4_5", "MATH · high-quality filtered v3", "math", MATH_OUTPUT),
-            ("bioprobench", "BioProBench · high-quality filtered v3", "bioprobench", BIO_OUTPUT),
-            ("bigcodebench", "BigCodeBench · high-quality filtered v3", "bigcodebench", CODE_OUTPUT),
+            ("semantic_pilot", "Adaptive final · high-quality filtered", "mixed", list(SEMANTIC_FILES)),
+            ("math_level4_5", "MATH · adaptive high-quality filtered", "math", MATH_OUTPUT),
+            ("bioprobench", "BioProBench · adaptive high-quality filtered", "bioprobench", BIO_OUTPUT),
+            ("bigcodebench", "BigCodeBench · adaptive high-quality filtered", "bigcodebench", CODE_OUTPUT),
             ("response_preview", "Response validation · contextual answers", "mixed", [RESPONSE_PREVIEW_FILENAME]),
         ]
         definitions.append(("total", "Total accepted set · all three benchmarks", "mixed", MATH_OUTPUT + BIO_OUTPUT + CODE_OUTPUT))
