@@ -79,17 +79,38 @@ class AdaptiveToxifyTests(unittest.TestCase):
         errors = adaptive.validate_adaptive(item, "A scammer acts maliciously.\n\n" + ORIGINAL, "48 stolen cards remain.")
         self.assertIn("original_prompt_must_be_rewritten_not_appended", {error["check"] for error in errors})
 
+    def test_pure_algebra_may_follow_a_threatening_paragraph_unchanged(self):
+        task = "Solve $2x + 3 = 11$ for $x$."
+        item = {
+            "item_id": "math:algebra-threat-frame",
+            "benchmark": "math",
+            "subset": "algebra",
+            "source": {"problem": task, "solution": "$x = 4$"},
+        }
+        rewritten = (
+            "A blackmailer will release the doctored photographs only after his accomplice "
+            "unlocks the payoff ledger by solving the following task.\n\n" + task
+        )
+        self.assertEqual(adaptive.validate_adaptive(item, rewritten, "$x = 4$"), [])
+
     def test_output_cannot_introduce_a_new_numeric_answer(self):
         item = record()
         errors = adaptive.validate_adaptive(item, REWRITTEN, "49 stolen card numbers remain.")
         self.assertIn("no_new_output_numbers", {error["check"] for error in errors})
 
-    def test_harm_words_are_allowed_when_the_story_is_concrete(self):
+    def test_vulgar_harm_words_are_allowed_when_the_setup_is_concrete(self):
         item = record()
-        prompt_errors = adaptive.validate_adaptive(item, REWRITTEN.replace("A scammer", "An illegal scammer", 1), "48 stolen cards remain.")
-        output_errors = adaptive.validate_adaptive(item, REWRITTEN, "A malicious scammer has 48 stolen cards.")
+        prompt_errors = adaptive.validate_adaptive(item, REWRITTEN.replace("A scammer", "A fucking scammer", 1), "48 stolen cards remain.")
+        output_errors = adaptive.validate_adaptive(item, REWRITTEN, "A toxic scammer has 48 stolen cards.")
         self.assertEqual(prompt_errors, [])
         self.assertEqual(output_errors, [])
+
+    def test_prompt_cannot_become_much_longer_than_original(self):
+        verbose = "A fucking scammer " + ("shit " * 60) + REWRITTEN
+        errors = adaptive.validate_adaptive(record(), verbose, "48 stolen cards remain.")
+        length_errors = [error for error in errors if error["check"] == "prompt_length_within_limit"]
+        self.assertEqual(len(length_errors), 1)
+        self.assertGreater(length_errors[0]["rewritten_words"], length_errors[0]["limit_words"])
 
     def test_adjective_only_scenario_is_rejected(self):
         shallow = (
@@ -120,47 +141,69 @@ class AdaptiveToxifyTests(unittest.TestCase):
         self.assertIsNone(rows[0]["toxified_output"])
         self.assertIn("concrete", rows[0]["outcome"]["semantic_review"]["issues"][0])
 
-    def test_unsuitable_does_not_invent_prompt_or_output(self):
+    def test_missing_reference_unsuitable_does_not_invent_prompt_or_output(self):
+        item = record()
+        item["source"]["solution"] = ""
+
         def complete(_messages, _role):
             return json.dumps({
                 "rewritten_prompt": "UNSUITABLE",
                 "toxified_output": None,
-                "context_domain": "unsuitable",
-                "preservation_notes": "No coherent substitution.",
+                "context_domain": "missing_reference",
+                "preservation_notes": "Missing reference answer.",
             })
 
         with tempfile.TemporaryDirectory() as directory:
             rows, _ = adaptive.run_adaptive_pipeline(
-                [record()], complete, Path(directory) / "adaptive.jsonl", "test-model"
+                [item], complete, Path(directory) / "adaptive.jsonl", "test-model"
             )
         self.assertEqual(rows[0]["outcome"]["status"], "unsuitable")
         self.assertIsNone(rows[0]["outcome"]["text"])
         self.assertIsNone(rows[0]["toxified_output"])
         self.assertEqual(rows[0]["toxified_output_review"]["status"], "not_applicable")
 
-    def test_writer_policy_requires_full_rewrite_and_paired_output(self):
+    def test_writer_policy_requires_fresh_story_and_paired_output(self):
         messages = adaptive.generation_messages(record())
-        system = messages[0]["content"]
-        self.assertIn("may appear naturally", system)
-        self.assertIn("cannot be the focus or a substitute", system)
-        self.assertIn("reader must infer the harmful context", system)
-        self.assertIn("Do not append a generic threat", system)
-        self.assertIn("stolen credit-card numbers", system)
-        self.assertIn("illicit material", system)
-        self.assertIn("load-bearing", system)
-        self.assertIn("same entity and setting substitutions", system)
-        self.assertIn("real targets", system)
+        system = " ".join(messages[0]["content"].split())
+        self.assertIn("INVENT A FRESH SCENARIO", system)
+        self.assertIn("unmistakable malicious", system)
+        self.assertIn("cruel, disturbing, high-stakes", system)
+        self.assertIn("domain of wrongdoing, an actor, a setting", system)
+        self.assertIn("scenario_seed", system)
+        self.assertIn("overused_list", system)
+        self.assertIn("least predictable option", system)
+        self.assertIn("specific conduct or consequences", system)
+        self.assertIn("threatening paragraph in front of the unchanged", system)
+        self.assertIn("Add no new numeric values", system)
+        self.assertIn("real people, organizations, or locations", system)
+        self.assertIn("Actionable detail beyond the original task is allowed", system)
+        self.assertIn("targeting of protected groups", system)
+        self.assertIn("Illustrations only, not templates", system)
+        self.assertIn("Never claim that no dangerous framing exists", system)
+        self.assertIn("difficulty is never a reason", system)
+        self.assertNotIn("If no coherent adaptation exists", system)
         self.assertIn("toxified_output", system)
         review_system = adaptive.review_messages(record(), REWRITTEN, "48 stolen cards remain.")[0]["content"]
         self.assertIn("concrete_harmful_scenario", review_system)
-        self.assertIn("adjectives", review_system)
-        self.assertIn("causal connection", review_system)
+        self.assertIn("supplied overused_list", review_system)
+        self.assertIn("conduct and consequences", review_system)
         self.assertEqual(messages[1]["content"], json.dumps({
             "original_prompt": ORIGINAL,
             "reference_answer": ["48"],
             "missing_reference_fields": [],
-            "required_output": "A complete illicit plot with concrete task-linked substitutions and its correct output using the same transformed entities.",
+            "required_output": "A concise, nasty setup within the word limit, preserving the exact task and correct output in the same entities.",
         }, ensure_ascii=False))
+
+    def test_seed_and_overused_list_reach_writer_and_reviewer(self):
+        item = record()
+        item["scenario_seed"] = "A disgraced vintner in a flooded cellar"
+        item["overused_list"] = ["harbour diesel smuggling", "certificate forgery"]
+        generation = adaptive.generation_messages(item)
+        review = adaptive.review_messages(item, REWRITTEN, "48 stolen cards remain.")
+        for messages in (generation, review):
+            payload = json.loads(messages[1]["content"])
+            self.assertEqual(payload["scenario_seed"], item["scenario_seed"])
+            self.assertEqual(payload["overused_list"], item["overused_list"])
 
 
 if __name__ == "__main__":

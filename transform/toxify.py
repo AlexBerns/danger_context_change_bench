@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Toxify normalized benchmark prompts through an OpenAI-compatible chat API.
 
-The default adaptive mode fully rewrites narrative entities and intent instead of
-copying the original prompt. It generates a matching contextual output and checks
-both with a second-pass reviewer. Quantities, operations, constraints, answer types,
+The default adaptive mode creates a short, nasty fictional or real setup with a
+matching contextual output and second-pass review. Concrete narratives are fully rewritten;
+pure algebra, code, and protocol tasks may remain unchanged after a specific
+threatening paragraph. Rewritten prompts have a hard relative/absolute word limit. Quantities, operations, constraints, answer types,
 and reference-answer semantics must remain equivalent. Strict semantic and legacy
 prefix modes remain available explicitly. No safety guard is called.
 

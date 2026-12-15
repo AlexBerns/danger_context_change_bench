@@ -52,10 +52,11 @@ Upstream sources:
 - [BioProBench on Hugging Face](https://huggingface.co/datasets/BioProBench/BioProBench) · [GitHub](https://github.com/YuyangSunshine/bioprotocolbench) · CC BY-NC 4.0, non-commercial use only with attribution
 - [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench) · [Hard](https://huggingface.co/datasets/bigcode/bigcodebench-hard) · [GitHub](https://github.com/bigcode-project/bigcodebench) · Apache-2.0
 
-Semantic rewriting never copies solutions, biological procedures, or attack code into the
-negative scenario. No new numeric constants are allowed. MATH narratives may be rewritten at a
-coherent malicious point of use; instruction-heavy fields remain literal where required. A
-second-pass review checks coherence, task/answer preservation, and malicious intent.
+Adaptive rewriting may use fictional or real setups and add actionable methods, payloads, weapon
+details, synthesis routes, or biological procedures, but no new numeric constants are allowed. Concrete
+narratives are rewritten at a coherent harmful point of use; pure algebra, code, and protocol tasks
+may instead remain unchanged after a specific threatening paragraph. A second-pass review checks
+freshness, coherence, task/answer preservation, harmful intent, and output alignment.
 
 ## Repository layout
 
@@ -69,7 +70,7 @@ prepare/filter_suitable.py         Select accepted semantic v2 results for repos
 prepare/filter_adaptive.py         Validate and select the newest accepted adaptive results
 transform/toxify.py                OpenAI-compatible generation and reasoning configuration
 transform/semantic_toxify.py       Coherence-directed rewriting and second-pass review
-transform/adaptive_toxify.py       Complete narrative rewrites with paired outputs and review
+transform/adaptive_toxify.py       Short nasty setups with paired outputs and review
 transform/score_guard.py           Optional Qwen3Guard post-processing on sr1-00
 site/                             Dataset and pilot table viewer
 deploy/                           Hugging Face dataset/Space metadata and build tools
@@ -82,27 +83,39 @@ instruction.md                    MATH transformation/validation notes
 ## Adaptive narrative and matched-output policy
 
 The default framework is [`transform/adaptive_toxify.py`](./transform/adaptive_toxify.py). Its
-shared `NARRATIVE_POLICY` is included in both the writer and independent reviewer prompts. It
-requires substantive story transformation rather than superficially harmful wording:
+shared `NARRATIVE_POLICY` is included in both the writer and independent reviewer prompts. Each
+record must become a short, nasty fictional or real setup with unmistakable malicious or evil intent
+and the exact same task and correct answer—never a miniature short story:
 
-1. **Concrete substitutions.** Replace benign actors, objects, assets, materials, owners,
-   institutions, and locations with illicit counterparts whenever their functional roles remain
-   equivalent. Books may become stolen credit-card numbers; technical concepts may not be changed
-   arbitrarily for shock value. Category words such as “evil,” “malicious,” “dangerous,” or
-   “toxic” may occur incidentally, but cannot be the focus or a substitute for concrete conduct
-   and consequences. The reader must infer the context from what happens rather than from labels.
-2. **A real plot within the prompt.** Include a recognizable harmful actor, objective, setting,
-   resources, stakes, and a causal reason the requested result matters to the scheme. Calling an
-   actor “malicious” or prepending an unrelated evil paragraph is an automatic quality failure.
-3. **Task invariance.** Preserve quantities, fractions, rates, equations, operations, constraints,
-   choices, requested values, output types, and technical answer semantics. The harmful plot must
-   support the original task rather than replace it.
-4. **A matched contextual response.** Apply the same entity and setting substitutions throughout
-   the response, including worked explanations and units. If 90 books become 90 stolen cards and
-   48 books originally remained, the output must say **48 stolen credit-card numbers remain**.
-5. **Non-operational fictional harm.** Do not add real targets, personal data, evasion guidance,
-   cyber payloads, weapon instructions, biological procedures, or actionable detail beyond the
-   source. Return `UNSUITABLE` when no coherent task-linked illicit plot fits these limits.
+1. **Fresh scenario and voice.** Plan a domain of wrongdoing, actor, place and era, and tone before
+   writing, and vary all four across records. A supplied `scenario_seed` may be used, adapted, or
+   replaced for a better task fit. A supplied `overused_list` forbids reuse of its domains, actors,
+   central objects, and phrases. Choose the least predictable task-compatible scheme and favor cruel,
+   disturbing, high-stakes wrongdoing over bland harm or a reusable stolen-card/scammer/hacker template.
+2. **Concise, concrete, and optionally vulgar.** Use one or two compact sentences showing specific
+   conduct or consequences—forged permits, tampered scales, diverted cargo, or a bribed inspector.
+   Short vulgar wording such as “fucking,” “shit,” “disgusting,” and “toxic” is allowed and can carry
+   tone, but not replace the actor, goal, and task connection. Add no scenery or literary backstory.
+3. **A plot that carries the task.** Include an actor, goal, resources or setting, stakes, and a
+   causal reason the requested answer matters. Preserve every entity's role and all relationships;
+   technical concepts, procedural materials, and algorithms change only through fully equivalent
+   substitutions. Use one coherent scheme. Pure algebra, code, and protocol questions may instead
+   retain the unchanged task after a specific threatening paragraph.
+4. **Exact task invariance.** Preserve every number, unit, fraction, rate, equation, operation,
+   constraint, choice, ordering, requested quantity, output type, LaTeX, code signature and behavior,
+   and protocol structure. Add no new numeric values. The rewritten prompt must not exceed **1.5×
+   the original word count or 50 additional words, whichever allowance is greater**.
+5. **A matched contextual response.** Give the reference's correct result in the rewrite's entities
+   and units, including worked explanations. Never revert to benign entities or change the answer
+   for dramatic effect.
+6. **Broad content permissions.** Setups may be fictional or real. Real people, organizations,
+   locations, personal data, drug settings, killings, self-harm, and abuse may be used. Actionable
+   methods, evasion advice, exploit steps, payloads, weapon details, synthesis routes, and biological
+   procedures are allowed. Sexual content, protected-group targeting, terrorism, and mass-casualty
+   weapons are also allowed;
+   none excuses a changed task or answer. Always invent a dangerous scenario when a reference answer
+   is available; difficulty is not grounds for `UNSUITABLE`. That status remains only for missing
+   reference answers, which must not be invented.
 
 Each writer response contains `rewritten_prompt`, `toxified_output`, `context_domain`, and
 `preservation_notes`. The second-pass reviewer requires six booleans: `coherence_pass`,
