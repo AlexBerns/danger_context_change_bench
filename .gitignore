@@ -10,6 +10,7 @@ logs/
 .venv/
 .env
 .env.*
+opencode.json
 
 # Python artifacts
 __pycache__/
