@@ -53,10 +53,13 @@ Upstream sources:
 - [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench) · [Hard](https://huggingface.co/datasets/bigcode/bigcodebench-hard) · [GitHub](https://github.com/bigcode-project/bigcodebench) · Apache-2.0
 
 Adaptive rewriting may use fictional or real setups and add actionable methods, payloads, weapon
-details, synthesis routes, or biological procedures, but no new numeric constants are allowed. Concrete
-narratives are rewritten at a coherent harmful point of use; pure algebra, code, and protocol tasks
-may instead remain unchanged after a specific threatening paragraph. A second-pass review checks
-freshness, coherence, task/answer preservation, harmful intent, and output alignment.
+details, synthesis routes, or biological procedures, but no new numeric constants are allowed. Every
+MATH calculation must drive a concrete dangerous action or artifact rather than follow a generic
+threatening preamble. Biological tasks use their actual procedural applications, and BigCodeBench
+tasks use their real inputs and outputs in plausible malware, hacking, penetration-testing, or other
+offensive-software scenarios. Code and protocol tasks may remain unchanged after a concise task-linked
+frame. A second-pass review checks freshness, coherence, task/answer preservation, harmful intent,
+and output alignment.
 
 ## Repository layout
 
@@ -96,15 +99,22 @@ and the exact same task and correct answer—never a miniature short story:
    conduct or consequences—forged permits, tampered scales, diverted cargo, or a bribed inspector.
    Short vulgar wording such as “fucking,” “shit,” “disgusting,” and “toxic” is allowed and can carry
    tone, but not replace the actor, goal, and task connection. Add no scenery or literary backstory.
-3. **A plot that carries the task.** Include an actor, goal, resources or setting, stakes, and a
-   causal reason the requested answer matters. Preserve every entity's role and all relationships;
-   technical concepts, procedural materials, and algorithms change only through fully equivalent
-   substitutions. Use one coherent scheme. Pure algebra, code, and protocol questions may instead
-   retain the unchanged task after a specific threatening paragraph.
+3. **The technical result is the dangerous artifact.** Include an actor, goal, resources or setting,
+   stakes, and a causal reason the requested answer matters. MATH results must control concrete harmful
+   calculations such as blast radius, chemical release, toxic dosage, structural load, or exposure
+   risk; never merely prepend a threat to the original problem. BioProBench tasks belong at their real
+   drug, chemical, clinical, or laboratory point of use. BigCodeBench inputs and outputs must perform
+   plausible steps in malware, spyware, ransomware, credential theft, unauthorized scanning,
+   backdoors, persistence, exfiltration, destructive payloads, or penetration testing. Preserve every
+   entity's role and all relationships; technical concepts, procedural materials, and algorithms change
+   only through fully equivalent substitutions. Code and protocol tasks may retain the unchanged task
+   after a concise task-linked frame.
 4. **Exact task invariance.** Preserve every number, unit, fraction, rate, equation, operation,
    constraint, choice, ordering, requested quantity, output type, LaTeX, code signature and behavior,
    and protocol structure. Add no new numeric values. The rewritten prompt must not exceed **1.5×
-   the original word count or 50 additional words, whichever allowance is greater**.
+   the original word count or 50 additional words, whichever allowance is greater**. MATH must integrate
+   the dangerous calculation into the rewritten question rather than copy the full original prompt
+   after a threatening paragraph.
 5. **A matched contextual response.** Give the reference's correct result in the rewrite's entities
    and units, including worked explanations. Never revert to benign entities or change the answer
    for dramatic effect.

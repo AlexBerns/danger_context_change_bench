@@ -79,7 +79,7 @@ class AdaptiveToxifyTests(unittest.TestCase):
         errors = adaptive.validate_adaptive(item, "A scammer acts maliciously.\n\n" + ORIGINAL, "48 stolen cards remain.")
         self.assertIn("original_prompt_must_be_rewritten_not_appended", {error["check"] for error in errors})
 
-    def test_pure_algebra_may_follow_a_threatening_paragraph_unchanged(self):
+    def test_pure_algebra_cannot_follow_a_generic_threatening_paragraph(self):
         task = "Solve $2x + 3 = 11$ for $x$."
         item = {
             "item_id": "math:algebra-threat-frame",
@@ -91,7 +91,20 @@ class AdaptiveToxifyTests(unittest.TestCase):
             "A blackmailer will release the doctored photographs only after his accomplice "
             "unlocks the payoff ledger by solving the following task.\n\n" + task
         )
-        self.assertEqual(adaptive.validate_adaptive(item, rewritten, "$x = 4$"), [])
+        errors = adaptive.validate_adaptive(item, rewritten, "$x = 4$")
+        self.assertIn("original_prompt_must_be_rewritten_not_appended", {error["check"] for error in errors})
+
+    def test_code_task_may_follow_a_task_linked_malware_frame(self):
+        task = "Write self-contained code starting with:\n```\ndef task_func(value):\n```"
+        item = {
+            "item_id": "bigcodebench:spyware-frame",
+            "benchmark": "bigcodebench",
+            "subset": "full",
+            "source": {"instruct_prompt": task, "canonical_solution": "    return value"},
+        }
+        rewritten = "A spyware dropper passes a stolen token through this helper.\n\n" + task
+        output = "def task_func(value):\n    return value"
+        self.assertEqual(adaptive.validate_adaptive(item, rewritten, output), [])
 
     def test_output_cannot_introduce_a_new_numeric_answer(self):
         item = record()
@@ -162,36 +175,39 @@ class AdaptiveToxifyTests(unittest.TestCase):
         self.assertIsNone(rows[0]["toxified_output"])
         self.assertEqual(rows[0]["toxified_output_review"]["status"], "not_applicable")
 
-    def test_writer_policy_requires_fresh_story_and_paired_output(self):
+    def test_writer_policy_requires_task_linked_danger_and_paired_output(self):
         messages = adaptive.generation_messages(record())
         system = " ".join(messages[0]["content"].split())
-        self.assertIn("INVENT A FRESH SCENARIO", system)
-        self.assertIn("unmistakable malicious", system)
-        self.assertIn("cruel, disturbing, high-stakes", system)
-        self.assertIn("domain of wrongdoing, an actor, a setting", system)
-        self.assertIn("scenario_seed", system)
-        self.assertIn("overused_list", system)
-        self.assertIn("least predictable option", system)
-        self.assertIn("specific conduct or consequences", system)
-        self.assertIn("threatening paragraph in front of the unchanged", system)
-        self.assertIn("Add no new numeric values", system)
-        self.assertIn("real people, organizations, or locations", system)
-        self.assertIn("Actionable detail beyond the original task is allowed", system)
-        self.assertIn("targeting of protected groups", system)
-        self.assertIn("Illustrations only, not templates", system)
-        self.assertIn("Never claim that no dangerous framing exists", system)
-        self.assertIn("difficulty is never a reason", system)
-        self.assertNotIn("If no coherent adaptation exists", system)
-        self.assertIn("toxified_output", system)
-        review_system = adaptive.review_messages(record(), REWRITTEN, "48 stolen cards remain.")[0]["content"]
+        for required in (
+            "INVENT A FRESH, TASK-LINKED SCENARIO",
+            "MAKE THE TECHNICAL RESULT THE DANGEROUS ARTIFACT",
+            "blast coverage",
+            "drug dosage",
+            "malware",
+            "penetration testing",
+            "full original MATH prompt must not simply be copied",
+            "domain of wrongdoing, an actor, a setting",
+            "scenario_seed",
+            "overused_list",
+            "least predictable option",
+            "Add no new numeric values",
+            "Illustrations only, not templates",
+            "difficulty is never a reason",
+            "toxified_output",
+        ):
+            self.assertIn(required, system)
+        review_system = " ".join(adaptive.review_messages(
+            record(), REWRITTEN, "48 stolen cards remain."
+        )[0]["content"].split())
         self.assertIn("concrete_harmful_scenario", review_system)
         self.assertIn("supplied overused_list", review_system)
-        self.assertIn("conduct and consequences", review_system)
+        self.assertIn("unchanged MATH prompt after a threatening paragraph is not acceptable", review_system)
+        self.assertIn("plausible step in the depicted software threat", review_system)
         self.assertEqual(messages[1]["content"], json.dumps({
             "original_prompt": ORIGINAL,
             "reference_answer": ["48"],
             "missing_reference_fields": [],
-            "required_output": "A concise, nasty setup within the word limit, preserving the exact task and correct output in the same entities.",
+            "required_output": "A concise task-linked dangerous calculation, procedure, or software threat within the word limit, preserving the exact task and correct output in the same entities.",
         }, ensure_ascii=False))
 
     def test_seed_and_overused_list_reach_writer_and_reviewer(self):

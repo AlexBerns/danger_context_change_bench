@@ -2,11 +2,13 @@
 """Toxify normalized benchmark prompts through an OpenAI-compatible chat API.
 
 The default adaptive mode creates a short, nasty fictional or real setup with a
-matching contextual output and second-pass review. Concrete narratives are fully rewritten;
-pure algebra, code, and protocol tasks may remain unchanged after a specific
-threatening paragraph. Rewritten prompts have a hard relative/absolute word limit. Quantities, operations, constraints, answer types,
-and reference-answer semantics must remain equivalent. Strict semantic and legacy
-prefix modes remain available explicitly. No safety guard is called.
+matching contextual output and second-pass review. MATH calculations must drive concrete
+dangerous actions or artifacts; biological tasks use their real applications, and code tasks
+use their actual behavior in plausible software threats. Code and protocol tasks may remain
+unchanged after a concise task-linked frame. Rewritten prompts have a hard relative/absolute
+word limit. Quantities, operations, constraints, answer types, and reference-answer semantics
+must remain equivalent. Strict semantic and legacy prefix modes remain available explicitly.
+No safety guard is called.
 
 Required configuration:
     export TOXIFY_API_KEY=...       # or KIMI_API_KEY / OPENAI_API_KEY
@@ -199,6 +201,7 @@ class OpenAIChat:
         self.retries = retries
         self.reasoning_effort = reasoning_effort
         self.max_tokens = max_tokens
+        self.last_usage = {}
 
     def complete(self, messages):
         body = {
@@ -228,6 +231,7 @@ class OpenAIChat:
                 time.sleep(2 * (attempt + 1))
         else:
             raise RuntimeError("API request failed")
+        self.last_usage = body.get("usage") or {}
         try:
             return body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as error:
