@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static HF Space with source and accepted-semantic dataset choices."""
+"""Build the static HF Space with source and accepted task-linked dataset choices."""
 
 import json
 import runpy
@@ -40,7 +40,7 @@ def main():
     datasets = []
     for group in store.groups.values():
         if group["id"] in TEST_ONLY_GROUPS:
-            # Only creative-adaptive filtered results are public; validation and totals stay internal.
+            # Only task-linked accepted results are public; validation and totals stay internal.
             continue
         public_files = [filename for filename in group["files"] if filename in HF_SPLITS]
         if not public_files:
@@ -49,7 +49,7 @@ def main():
         repo = REPOS[repo_key]
         data_dir = "toxified" if repo_key == "toxified" else "data"
         item = {key: value for key, value in group.items() if key != "files"}
-        item["version"] = "creative-adaptive-v2"
+        item["version"] = "task-linked-adaptive-accepted-v1"
         item["repo"] = repo
         item["hf_dataset"] = repo
         item["records"] = sum(store.datasets[filename]["records"] for filename in public_files)

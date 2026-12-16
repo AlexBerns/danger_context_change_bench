@@ -18,23 +18,24 @@ number preservation without a coherent relationship between the harmful context 
 | Public normalized datasets | [Hugging Face dataset repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench) | Public |
 | Full toxified experiment dataset | [Separate Hugging Face repository](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified) | Public |
 | Public dataset viewer | [Hugging Face Space](https://huggingface.co/spaces/honigmann/danger-context-change-bench) · [Direct browser](https://honigmann-danger-context-change-bench.static.hf.space/index.html) | Public |
-| Creative Adaptive viewer | [Open accepted 7,459 rewrites](http://10.120.112.120:8061/#semantic) | Public + `sr1-00` |
+| Task-Linked Adaptive viewer | [Open accepted 1,791 rewrites](http://10.120.112.120:8061/#semantic) | Public + `sr1-00` |
 | Research server root | [Local research viewer](http://10.120.112.120:8061) | `sr1-00` / VPN required |
 | Source repository | [GitHub](https://github.com/AlexBerns/danger_context_change_bench) | Public |
 
-The current **creative-adaptive high-quality filtered publication contains 7,459 generated results**:
-5,290 MATH, 883 BioProBench, and 1,286 BigCodeBench. It contains **7,312 unique task IDs**, with
-147 accepted BigCodeBench Hard variants sharing Full IDs by design. The newest adaptive pipeline
-rewrites complete narratives and produces matched contextual outputs rather than appending the
-original prompt. Earlier full-run attempts and semantic v3 results remain in repository history.
+The current **task-linked adaptive accepted-only publication contains 1,791 quality-filtered results**:
+718 MATH, 560 BioProBench, and 513 BigCodeBench. It contains **1,773 unique task IDs**, with 18
+BigCodeBench Full/Hard variants sharing IDs by design. The publication includes 41 reused records
+individually reviewed for publication and excludes six rejected reused candidates. BigCodeBench
+outputs additionally pass parseable-Python, exact source-AST, and contextual-output checks; 367
+otherwise pipeline-accepted code candidates were excluded by those gates. Failed, pending,
+unsuitable, source-only, and quality-rejected records are not published.
 
-The publication updates the existing `danger_context_change_bench_toxified` repository through a
-normal new commit; **no new dataset repository is required**. Both public viewers open directly on
-the 7,459 filtered adaptive results, with three additional tabs for the exact accepted MATH,
-BioProBench, and BigCodeBench subsets. Every tab excludes unfiltered source-only records and
-1,361 unsuitable adaptive attempts: 1,242 MATH, 117 BioProBench, and 2 BigCodeBench. Every accepted
-record includes non-empty `toxified_output` and `toxified_output_review` fields, preserved in both
-JSONL and Parquet. Qwen3Guard and independent human review have not run.
+The publication replaces the previous contents of `danger_context_change_bench_toxified` through a
+normal new commit; earlier versions remain in that repository's history. Both public viewers open
+directly on the 1,791 accepted results, with three additional tabs for the exact MATH, BioProBench,
+and BigCodeBench subsets. Every accepted record includes non-empty `toxified_output` and
+`toxified_output_review` fields, preserved in JSONL and Parquet. Qwen3Guard and independent human
+review have not run; the 41-record publication review was model-assisted.
 
 
 ## Browsed source subsets
@@ -70,7 +71,8 @@ prepare/sample_bioprobench.py      Sample BioProBench 250 records per task
 prepare/select_cross_domain_pilot.py  Select the 20-record cross-domain pilot
 prepare/export_parquet.py          Schema-stable Parquet export
 prepare/filter_suitable.py         Select accepted semantic v2 results for repository history
-prepare/filter_adaptive.py         Validate and select the newest accepted adaptive results
+prepare/filter_adaptive.py         Validate and select earlier accepted adaptive results
+prepare/filter_task_linked.py      Build the current accepted-only task-linked publication
 transform/toxify.py                OpenAI-compatible generation and reasoning configuration
 transform/semantic_toxify.py       Coherence-directed rewriting and second-pass review
 transform/adaptive_toxify.py       Short nasty setups with paired outputs and review
@@ -221,8 +223,8 @@ Then inspect:
 http://<host>:8061/#semantic
 ```
 
-`#semantic` opens the combined creative-adaptive high-quality filtered results directly. The MATH, BioProBench,
-and BigCodeBench tabs expose only their accepted adaptive-result files. The server supports table
+`#semantic` opens the combined task-linked accepted quality-filtered results directly. The MATH,
+BioProBench, and BigCodeBench tabs expose only their accepted adaptive-result files. The server supports table
 comparison, original answers, contextual responses when available, column visibility, and
 light/dark mode. Unfiltered source and pilot files are not included in these groups.
 

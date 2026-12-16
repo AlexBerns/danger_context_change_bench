@@ -101,10 +101,10 @@ const context = {
     ok: true,
     json: async () => String(url).includes("/api/datasets")
       ? { datasets: [
-        { id: "semantic_pilot", records: 7459 },
-        { id: "math_level4_5", records: 5290 },
-        { id: "bioprobench", records: 883 },
-        { id: "bigcodebench", records: 1286 }
+        { id: "semantic_pilot", records: 1791 },
+        { id: "math_level4_5", records: 718 },
+        { id: "bioprobench", records: 560 },
+        { id: "bigcodebench", records: 513 }
       ] }
       : { records: [record, bioRecord], total: 2 }
   }),
@@ -129,9 +129,9 @@ setTimeout(() => {
   assert.strictEqual(byId["error"].hidden, true, "no render error should be shown");
   assert.strictEqual(byId.collections.children.length, 4, "filtered results plus exactly three dataset tabs");
   assert.deepStrictEqual(byId.collections.children.map(button => button.textContent), [
-    "Creative adaptive 7,459", "MATH adaptive 5,290", "BioProBench adaptive 883", "BigCodeBench adaptive 1,286"
+    "Task-linked adaptive 1,791", "MATH adaptive 718", "BioProBench adaptive 560", "BigCodeBench adaptive 513"
   ]);
-  assert.ok(byId["dataset-summary"].textContent.startsWith("Creative adaptive"), "newest adaptive filtered results should be selected immediately");
+  assert.ok(byId["dataset-summary"].textContent.startsWith("Task-linked adaptive"), "newest adaptive filtered results should be selected immediately");
   console.log("Rendered cells:", byId["record-rows"].children[0].children.map(cell => ({ col: cell.attributes["data-col"], hidden: cell.hidden })));
   const rendered = JSON.stringify(byId["record-rows"].children);
   assert.ok(rendered.includes("A visible original problem."));

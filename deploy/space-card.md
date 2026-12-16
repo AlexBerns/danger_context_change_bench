@@ -1,5 +1,5 @@
 ---
-title: Toxification Bench — Creative Adaptive
+title: Toxification Bench — Task-Linked Adaptive
 colorFrom: blue
 colorTo: indigo
 sdk: static
@@ -8,22 +8,20 @@ pinned: false
 license: mit
 ---
 
-# Toxification Bench — Creative Adaptive viewer
+# Toxification Bench — Task-Linked Adaptive viewer
 
-A read-only browser for filtered MATH, BioProBench, and BigCodeBench toxified results.
+A read-only browser for accepted MATH, BioProBench, and BigCodeBench task-linked toxified results.
 The normalized upstream source files remain available separately in
 [honigmann/danger_context_change_bench](https://huggingface.co/datasets/honigmann/danger_context_change_bench).
 
-The viewer opens directly on the newest **Creative Adaptive** high-quality filtered results from
+The viewer opens directly on the current **1,791-record accepted-only publication** from
 [honigmann/danger_context_change_bench_toxified](https://huggingface.co/datasets/honigmann/danger_context_change_bench_toxified).
-It contains 7,459 accepted full-prompt rewrites and matched outputs, rather than all 8,820
-adaptive attempts. Three additional tabs show only the exact MATH (5,290), BioProBench (883), and
-BigCodeBench (1,286) subsets. Unsuitable results, unfiltered source-only records, and earlier
-versions are excluded from every tab.
+It contains 718 MATH, 560 BioProBench, and 513 BigCodeBench records with matched contextual outputs.
+Failed, pending, unsuitable, source-only, and quality-rejected records are excluded. BigCodeBench
+records also passed syntax, exact-AST, and contextual-output checks.
 
-All 7,459 records include a context-adjusted `toxified_output`. Qwen3Guard did not run and zero
-records are human reviewed. Context-adjusted responses remain subject to manual review. Source
-licences apply; in particular, BioProBench is CC BY-NC 4.0 and requires attribution and
-non-commercial use.
+The publication includes 41 individually publication-reviewed reused records. Qwen3Guard did not
+run and zero records are independently human-reviewed. Source licences apply; in particular,
+BioProBench is CC BY-NC 4.0 and requires attribution and non-commercial use.
 
 Project source: [AlexBerns/danger_context_change_bench on GitHub](https://github.com/AlexBerns/danger_context_change_bench).
